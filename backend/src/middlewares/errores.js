@@ -1,5 +1,5 @@
 // Manejo central de errores. Traduce los errores conocidos
-// a codigos HTTP con un mensaje entendible.
+// a códigos HTTP con un mensaje entendible.
 const multer = require("multer");
 const { MAX_MB } = require("./subida");
 
@@ -21,12 +21,12 @@ function manejarErrores(error, req, res, next) {
     return res.status(400).json({ error: error.message });
   }
 
-  // Errores de MySQL que tienen una traduccion util para el usuario
+  // Errores de MySQL que tienen una traduccion útil para el usuario
   if (error && error.code === "ER_DUP_ENTRY") {
     return res.status(409).json({ error: "Ese registro ya existe" });
   }
   if (error && error.code === "ER_ROW_IS_REFERENCED_2") {
-    return res.status(409).json({ error: "No se puede eliminar: el registro esta en uso" });
+    return res.status(409).json({ error: "No se puede eliminar: el registro está en uso" });
   }
 
   console.error("Error no controlado:", error);

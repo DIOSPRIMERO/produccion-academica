@@ -1,12 +1,12 @@
 // ============================================================
 // Control de acceso basado en roles (RBAC)
 //
-// La consigna aclara que no basta con guardar el rol: cada rol
+// No basta con guardar el rol: cada rol
 // debe tener permisos diferenciados, aplicados en el backend
 // (endpoints) y en el frontend (vistas y acciones).
 //
-// Aqui esta la matriz. El backend la usa para proteger las rutas
-// y el frontend recibe la lista de permisos al iniciar sesion.
+// Aquí esta la matriz. El backend la usa para proteger las rutas
+// y el frontend recibe la lista de permisos al iniciar sesión.
 // ============================================================
 
 const PERMISOS_POR_ROL = {
@@ -63,7 +63,7 @@ function tienePermiso(rol, permiso) {
   return permisosDe(rol).includes(permiso);
 }
 
-// Decide si un usuario puede modificar una produccion.
+// Decide si un usuario puede modificar una producción.
 // Quien tiene "editar.cualquiera" puede con todas; quien solo tiene
 // "editar.propia" unicamente con las que registro el mismo.
 function puedeEditar(usuario, duenoId) {

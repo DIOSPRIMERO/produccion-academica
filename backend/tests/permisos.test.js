@@ -4,20 +4,20 @@ import { describe, expect, it } from "vitest";
 const { permisosDe, tienePermiso, puedeEditar } = require("../src/permisos");
 
 describe("matriz de permisos por rol", () => {
-  it("el admin es el unico que gestiona usuarios", () => {
+  it("el admin es el único que gestiona usuarios", () => {
     expect(tienePermiso("admin", "usuarios.gestionar")).toBe(true);
     expect(tienePermiso("coordinador", "usuarios.gestionar")).toBe(false);
     expect(tienePermiso("docente", "usuarios.gestionar")).toBe(false);
     expect(tienePermiso("estudiante", "usuarios.gestionar")).toBe(false);
   });
 
-  it("admin y coordinador gestionan catalogos", () => {
+  it("admin y coordinador gestionan catálogos", () => {
     expect(tienePermiso("admin", "catalogos.gestionar")).toBe(true);
     expect(tienePermiso("coordinador", "catalogos.gestionar")).toBe(true);
     expect(tienePermiso("docente", "catalogos.gestionar")).toBe(false);
   });
 
-  it("el docente solo edita su propia produccion", () => {
+  it("el docente solo edita su propia producción", () => {
     expect(tienePermiso("docente", "produccion.editar.propia")).toBe(true);
     expect(tienePermiso("docente", "produccion.editar.cualquiera")).toBe(false);
     expect(tienePermiso("docente", "produccion.eliminar")).toBe(false);
@@ -35,7 +35,7 @@ describe("matriz de permisos por rol", () => {
     }
   });
 
-  it("un rol inventado no tiene ningun permiso", () => {
+  it("un rol inventado no tiene ningún permiso", () => {
     expect(permisosDe("invitado")).toEqual([]);
     expect(tienePermiso("invitado", "produccion.consultar")).toBe(false);
   });
@@ -45,7 +45,7 @@ describe("puedeEditar", () => {
   const admin = { id: 1, rol: "admin" };
   const docente = { id: 7, rol: "docente" };
 
-  it("el admin edita la produccion de cualquiera", () => {
+  it("el admin edita la producción de cualquiera", () => {
     expect(puedeEditar(admin, 99)).toBe(true);
   });
 

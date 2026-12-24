@@ -35,7 +35,7 @@ describe("puedeEditar", () => {
     expect(puedeEditar(u, 8)).toBe(false);
   });
 
-  it("sin permisos de edicion no puede", () => {
+  it("sin permisos de edición no puede", () => {
     const u = usuario(7, "estudiante", ["produccion.consultar"]);
     expect(puedeEditar(u, 7)).toBe(false);
   });

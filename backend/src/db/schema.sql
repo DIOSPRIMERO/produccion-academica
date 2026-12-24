@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS codigos_verificacion (
 );
 
 -- ------------------------------------------------------------
--- Catalogos (los 7 mantenimientos que pide la consigna)
+-- Catalogos (los 7 mantenimientos)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tipos_produccion (
   id     INT AUTO_INCREMENT PRIMARY KEY,
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS producciones (
 
 -- ------------------------------------------------------------
 -- Autores de cada produccion (1 a N)
--- Van en tabla aparte porque la consigna pide buscar por autor.
+-- Van en tabla aparte porque se busca por autor.
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS produccion_autor (
   id            INT AUTO_INCREMENT PRIMARY KEY,

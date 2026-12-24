@@ -1,27 +1,27 @@
 // ============================================================
 // Envio de correo con Resend (API de terceros con clave)
 //
-// Este es el unico archivo que conoce la clave de Resend.
-// La clave nunca sale del backend, como indica el laboratorio 4.
+// Este es el único archivo que conoce la clave de Resend.
+// La clave nunca sale del backend.
 // ============================================================
 const { Resend } = require("resend");
 
 const clave = process.env.RESEND_API_KEY;
 
 // Si no hay clave configurada, el sistema sigue funcionando y el
-// codigo se imprime en la consola del backend. Asi el proyecto se
+// código se imprime en la consola del backend. Así el proyecto se
 // puede probar sin crear la cuenta de Resend.
 const resend = clave ? new Resend(clave) : null;
 
-// Correo unico al que se redirigen todos los avisos durante las pruebas.
+// Correo único al que se redirigen todos los avisos durante las pruebas.
 //
 // Por que existe: la cuenta gratuita de Resend, mientras se usa el
 // remitente de prueba onboarding@resend.dev, solo entrega correos a la
-// direccion con la que se creo la cuenta. Con esta variable se puede
+// dirección con la que se creo la cuenta. Con esta variable se puede
 // entrar como cualquiera de los cuatro roles y recibir siempre el
-// codigo en la misma bandeja.
+// código en la misma bandeja.
 //
-// En un sistema real esta variable se deja vacia y cada usuario recibe
+// En un sistema real esta variable se deja vacía y cada usuario recibe
 // su propio correo.
 const correoPruebas = process.env.CORREO_PRUEBAS;
 
@@ -33,28 +33,28 @@ async function enviarCodigoVerificacion(correoDestino, codigo) {
   if (!resend) {
     console.log("=================================================");
     console.log(" RESEND_API_KEY no configurada.");
-    console.log(" Codigo de verificacion para " + correoDestino + ": " + codigo);
+    console.log(" Código de verificación para " + correoDestino + ": " + codigo);
     console.log("=================================================");
     return { simulado: true };
   }
 
   // Cuando se redirige, el correo indica a que cuenta pertenece el
-  // codigo, para no confundirse entre los cuatro roles.
+  // código, para no confundirse entre los cuatro roles.
   const aviso = fueRedirigido
-    ? "<p style='color:#666;font-size:13px'>Modo de pruebas: este codigo es para la cuenta <b>" +
+    ? "<p style='color:#666;font-size:13px'>Modo de pruebas: este código es para la cuenta <b>" +
       correoDestino +
       "</b>.</p>"
     : "";
 
   const respuesta = await resend.emails.send({
-    from: process.env.RESEND_REMITENTE || "Produccion Academica <onboarding@resend.dev>",
+    from: process.env.RESEND_REMITENTE || "Producción Académica <onboarding@resend.dev>",
     to: destinoReal,
     subject: fueRedirigido
-      ? "Codigo de verificacion (" + correoDestino + ")"
-      : "Su codigo de verificacion",
+      ? "Código de verificación (" + correoDestino + ")"
+      : "Su código de verificación",
     html:
-      "<p>Su codigo de verificacion es: <b style='font-size:20px'>" + codigo + "</b></p>" +
-      "<p>El codigo vence en 10 minutos.</p>" +
+      "<p>Su código de verificación es: <b style='font-size:20px'>" + codigo + "</b></p>" +
+      "<p>El código vence en 10 minutos.</p>" +
       aviso,
   });
 
@@ -64,7 +64,7 @@ async function enviarCodigoVerificacion(correoDestino, codigo) {
   }
 
   if (fueRedirigido) {
-    console.log("Codigo de " + correoDestino + " enviado a " + destinoReal + " (modo de pruebas)");
+    console.log("Código de " + correoDestino + " enviado a " + destinoReal + " (modo de pruebas)");
   }
 
   return respuesta.data;

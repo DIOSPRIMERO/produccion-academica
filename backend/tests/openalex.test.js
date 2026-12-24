@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 const openalex = require("../src/services/openalexService");
 
-// Respuesta de ejemplo de OpenAlex, con el resumen como indice invertido
+// Respuesta de ejemplo de OpenAlex, con el resumen como índice invertido
 const RESPUESTA = {
   results: [
     {
@@ -13,7 +13,7 @@ const RESPUESTA = {
       abstract_inverted_index: { Un: [0], estudio: [1], sobre: [2], microservicios: [3] },
       authorships: [{ author: { display_name: "Karla Solano" } }],
       concepts: [{ display_name: "Software architecture" }],
-      primary_location: { source: { display_name: "Revista de Ingenieria" } },
+      primary_location: { source: { display_name: "Revista de Ingeniería" } },
     },
   ],
 };
@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe("rearmarResumen", () => {
-  it("convierte el indice invertido en texto legible", () => {
+  it("convierte el índice invertido en texto legible", () => {
     const indice = { Hola: [0], mundo: [1] };
     expect(openalex.rearmarResumen(indice)).toBe("Hola mundo");
   });
@@ -44,13 +44,13 @@ describe("normalizar", () => {
     expect(obra.doi).toBe("10.1000/abc");
     expect(obra.resumen).toBe("Un estudio sobre microservicios");
     expect(obra.autores).toEqual(["Karla Solano"]);
-    expect(obra.revista).toBe("Revista de Ingenieria");
+    expect(obra.revista).toBe("Revista de Ingeniería");
   });
 
   it("no falla cuando faltan campos", () => {
     const obra = openalex.normalizar({});
 
-    expect(obra.titulo).toBe("Sin titulo");
+    expect(obra.titulo).toBe("Sin título");
     expect(obra.anio).toBe(null);
     expect(obra.autores).toEqual([]);
   });
@@ -80,7 +80,7 @@ describe("buscar", () => {
     await expect(openalex.buscar("algo", 5)).rejects.toThrow("503");
   });
 
-  it("devuelve lista vacia si no hay resultados", async () => {
+  it("devuelve lista vacía si no hay resultados", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,
       status: 200,

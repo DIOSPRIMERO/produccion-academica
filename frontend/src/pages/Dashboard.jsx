@@ -28,7 +28,7 @@ function Dashboard() {
   const tarjetas = [
     { titulo: "Producciones", valor: datos.totales.producciones, icono: "bi-journal-text", color: "primary" },
     { titulo: "Publicadas", valor: datos.totales.publicadas, icono: "bi-check-circle", color: "success" },
-    { titulo: "En revision", valor: datos.totales.en_revision, icono: "bi-hourglass-split", color: "warning" },
+    { titulo: "En revisión", valor: datos.totales.en_revision, icono: "bi-hourglass-split", color: "warning" },
     { titulo: "Documentos", valor: datos.totales.documentos, icono: "bi-file-earmark-pdf", color: "danger" },
   ];
 
@@ -53,13 +53,13 @@ function Dashboard() {
         ))}
       </div>
 
-      {/* Graficos que pide la consigna */}
+      {/* Gráficos por cada clasificación */}
       <div className="row g-3 mb-3">
         <div className="col-12 col-lg-6">
-          <Grafico titulo="Produccion por anio" datos={datos.porAnio} color="primary" />
+          <Grafico titulo="Producción por año" datos={datos.porAnio} color="primary" />
         </div>
         <div className="col-12 col-lg-6">
-          <Grafico titulo="Tecnologias mas utilizadas" datos={datos.tecnologias} color="info" />
+          <Grafico titulo="Tecnologías más utilizadas" datos={datos.tecnologias} color="info" />
         </div>
       </div>
 
@@ -68,14 +68,14 @@ function Dashboard() {
           <Grafico titulo="Por carrera" datos={datos.porCarrera} color="success" />
         </div>
         <div className="col-12 col-lg-4">
-          <Grafico titulo="Por area de conocimiento" datos={datos.porArea} color="warning" />
+          <Grafico titulo="Por área de conocimiento" datos={datos.porArea} color="warning" />
         </div>
         <div className="col-12 col-lg-4">
-          <Grafico titulo="Por linea de investigacion" datos={datos.porLinea} color="danger" />
+          <Grafico titulo="Por línea de investigación" datos={datos.porLinea} color="danger" />
         </div>
       </div>
 
-      {/* Ultimos registros */}
+      {/* Últimos registros */}
       <div className="card">
         <div className="card-header bg-white d-flex justify-content-between align-items-center">
           <h6 className="mb-0">Registros recientes</h6>

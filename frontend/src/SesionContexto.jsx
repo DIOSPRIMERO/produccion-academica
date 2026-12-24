@@ -1,4 +1,4 @@
-// Guarda la sesion (usuario y permisos) y la comparte con toda la app.
+// Guarda la sesión (usuario y permisos) y la comparte con toda la app.
 import { createContext, useContext, useEffect, useState } from "react";
 import { apiAuth, borrarToken, guardarToken, leerToken } from "./api/api";
 
@@ -8,7 +8,7 @@ export function ProveedorSesion({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
 
-  // Al abrir la aplicacion, si hay un token guardado se le pregunta
+  // Al abrir la aplicación, si hay un token guardado se le pregunta
   // al backend quien es el usuario. Los permisos vienen del servidor,
   // nunca se calculan en el navegador.
   useEffect(() => {
@@ -27,7 +27,7 @@ export function ProveedorSesion({ children }) {
       .finally(() => setCargando(false));
   }, []);
 
-  // Se llama despues de verificar el codigo del correo
+  // Se llama después de verificar el código del correo
   function iniciarSesion(token, datosUsuario) {
     guardarToken(token);
     setUsuario(datosUsuario);

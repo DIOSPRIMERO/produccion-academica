@@ -1,7 +1,7 @@
 // Los mismos permisos que usa el backend.
-// Aqui sirven para mostrar u ocultar menus y botones.
+// Aquí sirven para mostrar u ocultar menus y botones.
 //
-// Importante: esconder un boton no protege nada. La decision de
+// Importante: esconder un botón no protege nada. La decision de
 // verdad la toma el backend; esto solo mejora la experiencia.
 
 export const NOMBRE_ROL = {

@@ -1,9 +1,9 @@
-// Middlewares de autenticacion y autorizacion.
+// Middlewares de autenticación y autorizacion.
 const jwt = require("jsonwebtoken");
 const { consultarUna } = require("../config/database");
 const { permisosDe, tienePermiso } = require("../permisos");
 
-// Crea el token que el frontend guarda tras iniciar sesion.
+// Crea el token que el frontend guarda tras iniciar sesión.
 function firmarToken(usuario) {
   return jwt.sign(
     { id: usuario.id, rol: usuario.rol },
@@ -29,7 +29,7 @@ async function autenticar(req, res, next) {
     try {
       datos = jwt.verify(token, process.env.JWT_SECRETO);
     } catch {
-      return res.status(401).json({ error: "Token invalido o expirado" });
+      return res.status(401).json({ error: "Token inválido o expirado" });
     }
 
     // Se relee el usuario de la base para que un usuario desactivado
@@ -57,14 +57,14 @@ async function autenticar(req, res, next) {
   }
 }
 
-// Protege una ruta exigiendo un permiso. Se usa despues de autenticar.
+// Protege una ruta exigiendo un permiso. Se usa después de autenticar.
 function requierePermiso(permiso) {
   return function (req, res, next) {
     if (!req.usuario) {
       return res.status(401).json({ error: "No autenticado" });
     }
     if (!tienePermiso(req.usuario.rol, permiso)) {
-      return res.status(403).json({ error: "No tiene permiso para esta accion" });
+      return res.status(403).json({ error: "No tiene permiso para esta acción" });
     }
     next();
   };

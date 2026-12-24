@@ -1,4 +1,4 @@
-// Rutas de gestion documental: subir, descargar, previsualizar y borrar el PDF.
+// Rutas de gestión documental: subir, descargar, previsualizar y borrar el PDF.
 const express = require("express");
 const { consultarUna, ejecutar } = require("../config/database");
 const { autenticar, requierePermiso } = require("../middlewares/auth");
@@ -30,16 +30,16 @@ router.post(
       );
       if (!produccion) {
         borrarArchivo(req.file.filename);
-        return res.status(404).json({ error: "Produccion no encontrada" });
+        return res.status(404).json({ error: "Producción no encontrada" });
       }
 
-      // Solo el dueno (o quien puede editar cualquiera) adjunta el documento
+      // Solo el dueño (o quien puede editar cualquiera) adjunta el documento
       if (!puedeEditar(req.usuario, produccion.usuario_id)) {
         borrarArchivo(req.file.filename);
         return res.status(403).json({ error: "Solo puede subir documentos a sus producciones" });
       }
 
-      // La relacion es 1 a 1: si ya habia un documento se reemplaza
+      // La relación es 1 a 1: si ya habia un documento se reemplaza
       const anterior = await consultarUna(
         "SELECT nombre_guardado FROM documentos WHERE produccion_id = ?",
         [produccionId]
@@ -66,7 +66,7 @@ router.post(
   }
 );
 
-// Busca el documento de una produccion o responde 404.
+// Busca el documento de una producción o responde 404.
 async function buscarDocumento(produccionId, res) {
   const documento = await consultarUna(
     "SELECT * FROM documentos WHERE produccion_id = ?",
@@ -74,7 +74,7 @@ async function buscarDocumento(produccionId, res) {
   );
 
   if (!documento) {
-    res.status(404).json({ error: "Esta produccion no tiene documento adjunto" });
+    res.status(404).json({ error: "Esta producción no tiene documento adjunto" });
     return null;
   }
   return documento;
@@ -131,7 +131,7 @@ router.delete("/:produccionId", async function (req, res, next) {
       [produccionId]
     );
     if (!produccion) {
-      return res.status(404).json({ error: "Produccion no encontrada" });
+      return res.status(404).json({ error: "Producción no encontrada" });
     }
     if (!puedeEditar(req.usuario, produccion.usuario_id)) {
       return res.status(403).json({ error: "No puede borrar este documento" });

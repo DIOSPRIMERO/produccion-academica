@@ -23,9 +23,9 @@ export default [
       "react/jsx-uses-vars": "error",
       "react/jsx-uses-react": "error",
       ...reactHooks.configs.recommended.rules,
-      // Se apaga a proposito: guardar el resultado de una peticion en el
+      // Se apaga a propósito: guardar el resultado de una petición en el
       // estado dentro de un useEffect es el patron de carga de datos que
-      // usa el curso. La regla es experimental y aqui da falsos avisos.
+      // usa el curso. La regla es experimental y aquí da falsos avisos.
       "react-hooks/set-state-in-effect": "off",
       "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       eqeqeq: ["error", "smart"],

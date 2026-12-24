@@ -1,4 +1,4 @@
-// Ficha de detalle de una produccion, con descarga y previsualizacion
+// Ficha de detalle de una producción, con descarga y previsualización
 // del documento PDF.
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -54,7 +54,7 @@ function Detalle() {
   if (error || !produccion) {
     return (
       <div className="container py-4">
-        <Mensaje tipo="danger" texto={error || "Produccion no encontrada"} />
+        <Mensaje tipo="danger" texto={error || "Producción no encontrada"} />
         <Link to="/producciones" className="btn btn-outline-secondary">
           Volver al listado
         </Link>
@@ -62,14 +62,14 @@ function Detalle() {
     );
   }
 
-  // Los datos de clasificacion, para no repetir el mismo bloque
+  // Los datos de clasificación, para no repetir el mismo bloque
   const clasificacion = [
-    ["Tipo de produccion", produccion.tipo],
-    ["Categoria", produccion.categoria],
-    ["Area de conocimiento", produccion.area],
-    ["Tipo de investigacion", produccion.tipo_investigacion],
+    ["Tipo de producción", produccion.tipo],
+    ["Categoría", produccion.categoria],
+    ["Área de conocimiento", produccion.area],
+    ["Tipo de investigación", produccion.tipo_investigacion],
     ["Carrera", produccion.carrera],
-    ["Linea de investigacion", produccion.linea],
+    ["Línea de investigación", produccion.linea],
   ];
 
   return (
@@ -108,14 +108,14 @@ function Detalle() {
             <div className="card-body">
               <h2 className="h6">Resumen</h2>
               <p className="mb-0 text-secondary">
-                {produccion.resumen || "Esta produccion no tiene resumen."}
+                {produccion.resumen || "Esta producción no tiene resumen."}
               </p>
             </div>
           </div>
 
           <div className="card mb-4">
             <div className="card-body">
-              <h2 className="h6 mb-3">Clasificacion academica</h2>
+              <h2 className="h6 mb-3">Clasificación académica</h2>
               <div className="row small">
                 {clasificacion.map(([etiqueta, valor]) => (
                   <div className="col-12 col-sm-6 mb-3" key={etiqueta}>
@@ -140,11 +140,11 @@ function Detalle() {
             </div>
           </div>
 
-          {/* Previsualizacion del PDF */}
+          {/* Previsualización del PDF */}
           {produccion.documento_id && puede(usuario, "documento.descargar") && (
             <div className="card">
               <div className="card-header bg-white d-flex justify-content-between align-items-center">
-                <h2 className="h6 mb-0">Previsualizacion del documento</h2>
+                <h2 className="h6 mb-0">Previsualización del documento</h2>
                 <button
                   className="btn btn-sm btn-outline-secondary"
                   onClick={() => setVerPdf(!verPdf)}
@@ -195,16 +195,16 @@ function Detalle() {
                 </>
               ) : (
                 <p className="text-secondary small mb-0">
-                  Esta produccion no tiene documento adjunto.
+                  Esta producción no tiene documento adjunto.
                 </p>
               )}
             </div>
           </div>
 
-          {/* Tecnologias */}
+          {/* Tecnologías */}
           <div className="card mb-4">
             <div className="card-body">
-              <h2 className="h6 mb-3">Tecnologias</h2>
+              <h2 className="h6 mb-3">Tecnologías</h2>
               {produccion.tecnologias.length > 0 ? (
                 <div className="d-flex flex-wrap gap-2">
                   {produccion.tecnologias.map((t) => (
@@ -214,7 +214,7 @@ function Detalle() {
                   ))}
                 </div>
               ) : (
-                <p className="text-secondary small mb-0">Sin tecnologias registradas.</p>
+                <p className="text-secondary small mb-0">Sin tecnologías registradas.</p>
               )}
             </div>
           </div>

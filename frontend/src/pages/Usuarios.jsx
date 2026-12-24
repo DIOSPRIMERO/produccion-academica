@@ -1,5 +1,5 @@
 // Mantenimiento de usuarios y asignacion de roles.
-// Tambien muestra la matriz de permisos, para documentar el RBAC.
+// También muestra la matriz de permisos, para documentar el RBAC.
 import { useCallback, useEffect, useState } from "react";
 import { apiAuth, apiUsuarios } from "../api/api";
 import { useSesion } from "../SesionContexto";
@@ -87,12 +87,12 @@ function Usuarios() {
       return;
     }
     if (!datos.correo.includes("@")) {
-      setErrorModal("El correo no es valido");
+      setErrorModal("El correo no es válido");
       return;
     }
-    // Al crear la contrasena es obligatoria; al modificar es opcional
+    // Al crear la contraseña es obligatoria; al modificar es opcional
     if (!enEdicion && datos.contrasena.length < 8) {
-      setErrorModal("La contrasena debe tener al menos 8 caracteres");
+      setErrorModal("La contraseña debe tener al menos 8 caracteres");
       return;
     }
 
@@ -302,7 +302,7 @@ function Usuarios() {
 
         <div className="mb-3">
           <label htmlFor="u-clave" className="form-label">
-            Contrasena {!enEdicion && <span className="text-danger">*</span>}
+            Contraseña {!enEdicion && <span className="text-danger">*</span>}
           </label>
           <input
             id="u-clave"
@@ -313,7 +313,7 @@ function Usuarios() {
           />
           <div className="form-text">
             {enEdicion
-              ? "Dejela vacia para no cambiar la contrasena."
+              ? "Déjela vacía para no cambiar la contraseña."
               : "Al menos 8 caracteres."}
           </div>
         </div>

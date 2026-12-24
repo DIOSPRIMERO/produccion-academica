@@ -2,7 +2,7 @@
 // Bootstrap. No se usa una libreria de graficos porque las series
 // son simples y esto es suficiente.
 function Grafico({ titulo, datos, color = "primary" }) {
-  // El valor mas alto define el 100% del ancho
+  // El valor más alto define el 100% del ancho
   const maximo = datos.length > 0 ? Math.max(...datos.map((d) => d.total)) : 1;
 
   return (

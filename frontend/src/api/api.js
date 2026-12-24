@@ -1,5 +1,5 @@
 // Servicio centralizado de acceso al API.
-// Todas las llamadas del frontend pasan por aqui, para no repetir
+// Todas las llamadas del frontend pasan por aquí, para no repetir
 // el token ni el manejo de errores en cada pantalla.
 
 const LLAVE_TOKEN = "token";
@@ -16,7 +16,7 @@ export function borrarToken() {
   localStorage.removeItem(LLAVE_TOKEN);
 }
 
-// Hace la peticion y devuelve el JSON. Si algo falla, lanza un Error
+// Hace la petición y devuelve el JSON. Si algo falla, lanza un Error
 // con el mensaje que envio el backend.
 async function peticion(ruta, opciones = {}) {
   const cabeceras = {};
@@ -28,7 +28,7 @@ async function peticion(ruta, opciones = {}) {
 
   let cuerpo;
   if (opciones.formulario) {
-    // FormData: el navegador pone el Content-Type con el limite correcto
+    // FormData: el navegador pone el Content-Type con el límite correcto
     cuerpo = opciones.formulario;
   } else if (opciones.datos !== undefined) {
     cabeceras["Content-Type"] = "application/json";
@@ -76,14 +76,14 @@ function comoQuery(objeto) {
 }
 
 // ------------------------------------------------------------
-// Sesion
+// Sesión
 // ------------------------------------------------------------
 export const apiAuth = {
-  // Paso 1: valida la contrasena y envia el codigo por correo
+  // Paso 1: valida la contraseña y envia el código por correo
   login: (correo, contrasena) =>
     peticion("/auth/login", { metodo: "POST", datos: { correo, contrasena } }),
 
-  // Paso 2: valida el codigo y entrega el token
+  // Paso 2: valida el código y entrega el token
   verificar: (correo, codigo) =>
     peticion("/auth/verificar", { metodo: "POST", datos: { correo, codigo } }),
 
@@ -96,7 +96,7 @@ export const apiAuth = {
 };
 
 // ------------------------------------------------------------
-// Produccion academica
+// Producción académica
 // ------------------------------------------------------------
 export const apiProducciones = {
   listar: (filtros) => peticion("/producciones" + comoQuery(filtros)),
@@ -125,7 +125,7 @@ export const apiDocumentos = {
   eliminar: (produccionId) => peticion("/documentos/" + produccionId, { metodo: "DELETE" }),
 
   // URL directa para descargar o mostrar el PDF.
-  // El token va en la direccion porque un enlace o un <iframe>
+  // El token va en la dirección porque un enlace o un <iframe>
   // no puede enviar la cabecera Authorization.
   urlDescarga: (produccionId) => "/api/documentos/" + produccionId + "?token=" + leerToken(),
 
@@ -133,7 +133,7 @@ export const apiDocumentos = {
 };
 
 // ------------------------------------------------------------
-// Catalogos
+// Catálogos
 // ------------------------------------------------------------
 export const apiCatalogos = {
   todos: () => peticion("/catalogos"),

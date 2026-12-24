@@ -1,6 +1,6 @@
 // Punto de entrada del backend.
-// dotenv va en la primera linea: database.js lee process.env cuando
-// se carga, asi que si dotenv se ejecutara despues las variables
+// dotenv va en la primera línea: database.js lee process.env cuando
+// se carga, así que si dotenv se ejecutara después las variables
 // llegarian como undefined.
 require("dotenv").config();
 

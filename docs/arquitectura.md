@@ -1,3 +1,5 @@
+# Arquitectura y decisiones
+
 
 
 ## 1. Modelo de datos (MER)
@@ -43,7 +45,7 @@ MySQL 8. El script completo está en `backend/src/db/schema.sql`.
 
 ### Por qué está diseñado así
 
-**Los autores van en su propia tabla.** La consigna pide buscar por autor. Si los
+**Los autores van en su propia tabla.** El sistema busca por autor. Si los
 autores estuvieran en una sola columna de texto (`"Karla Solano, Marco Jiménez"`),
 buscar obligaría a comparar dentro de ese texto y no se podría indexar bien.
 Con `produccion_autor` la búsqueda usa un índice sobre `nombre`.
@@ -72,8 +74,8 @@ así que se validan en el motor y no en una tabla de catálogo.
 
 ## 2. Control de acceso basado en roles (RBAC)
 
-La consigna aclara que no basta con guardar el rol: cada rol debe tener permisos
-diferenciados, aplicados en el backend y en el frontend.
+No basta con guardar el rol: cada rol tiene permisos diferenciados, aplicados en
+el backend y en el frontend.
 
 ### Matriz de permisos
 
@@ -91,8 +93,7 @@ diferenciados, aplicados en el backend y en el frontend.
 | `dashboard.ver` | Sí | Sí | Sí | — |
 | `externa.importar` | Sí | Sí | Sí | — |
 
-Esta matriz reproduce la de la consigna. Los tres permisos que la consigna no
-listaba en su tabla se justifican así:
+Tres permisos necesitan explicación:
 
 - **`documento.subir` y `documento.descargar`** se dan a los cuatro roles, porque cualquiera debe poder adjuntar el PDF de su propia producción y consultar los documentos.
 - **`externa.importar`** no se da al estudiante: importar agrega registros al repositorio de la universidad a partir de fuentes externas, y eso es una tarea de revisión académica. Lo importado además entra en estado `revision`.
@@ -145,15 +146,15 @@ backend, así que refleja lo que el servidor realmente aplica.
 
 ## 3. Consulta con volumen de datos
 
-La consigna pide que la consulta se piense para volumen. Se resolvió así:
+La consulta está pensada para muchos registros:
 
 **Paginación del lado del servidor.** El API recibe `pagina` y `porPagina`, y usa
 `LIMIT` y `OFFSET`. Nunca se envían todos los registros al navegador. Se hace una
 segunda consulta con `COUNT(*)` para saber el total y calcular las páginas.
 
-**Búsqueda de texto.** La consigna permite *"full-text o, como mínimo, búsqueda
-parcial sobre título, resumen y palabras clave"*. Se usó la búsqueda parcial con
-`LIKE`, que es la opción mínima aceptada y la más simple de mantener.
+**Búsqueda de texto.** Búsqueda parcial con `LIKE` sobre título, resumen y
+palabras clave, que es la opción más simple de mantener. Con muchos más registros
+el siguiente paso sería un índice `FULLTEXT`.
 
 **Ordenamiento.** Por año, título o fecha de registro. El nombre de la columna
 no se puede poner con un `?` en un `ORDER BY`, así que se valida contra una lista
@@ -187,7 +188,7 @@ consola y el sistema sigue funcionando.
 El proyecto corre completo en local con Docker, que es lo necesario para
 demostrarlo.
 
-Si se quisiera publicar, según el laboratorio del curso serían tres piezas
+Para publicarlo harían falta tres piezas
 separadas: el frontend como sitio estático (Vercel), el backend en Render, y la
 base de datos en un servicio administrado. Render ofrece PostgreSQL gratis pero
 no MySQL, así que MySQL habría que ponerlo en otro proveedor (Railway, Aiven o
@@ -199,4 +200,4 @@ apuntar las llamadas al dominio del backend en lugar del proxy de Vite.
 
 Un detalle importante: en los planes gratuitos el disco se borra en cada
 redespliegue, así que los PDF subidos no sobrevivirían. Para producción real
-habría que usar un servicio de almacenamiento externo, como menciona la consigna.
+habría que usar un servicio de almacenamiento externo.

@@ -7,46 +7,49 @@ const path = require("path");
 const bcrypt = require("bcryptjs");
 const { pool, consultar, ejecutar } = require("../config/database");
 
-// Contrasena de los cuatro usuarios de prueba.
+// Contraseña de los cuatro usuarios de prueba.
 // Es la misma en todos para no tener que recordar cuatro claves
 // distintas al revisar el sistema con cada rol.
 const CLAVE_PRUEBAS = process.env.CLAVE_PRUEBAS || "Cenfotec2026!";
 
 // Un usuario por rol. El correo debe ser distinto en cada uno porque
-// la columna es UNIQUE: es lo que identifica a quien inicia sesion.
-// Para recibir todos los codigos en una sola bandeja se usa la
+// la columna es UNIQUE: es lo que identifica a quien inicia sesión.
+// Para recibir todos los códigos en una sola bandeja se usa la
 // variable CORREO_PRUEBAS del archivo .env.
 const USUARIOS = [
-  { nombre: "Adriana Vargas (Admin)", correo: "admin@ucenfotec.ac.cr", rol: "admin" },
-  { nombre: "Luis Mora (Coordinador)", correo: "coordinador@ucenfotec.ac.cr", rol: "coordinador" },
-  { nombre: "Marco Jimenez (Docente)", correo: "docente@ucenfotec.ac.cr", rol: "docente" },
-  { nombre: "Diego Rojas (Estudiante)", correo: "estudiante@ucenfotec.ac.cr", rol: "estudiante" },
+  { nombre: "Adriana Vargas (Admin)", correo: "admin@example.com", rol: "admin" },
+  { nombre: "Luis Mora (Coordinador)", correo: "coordinador@example.com", rol: "coordinador" },
+  { nombre: "Marco Jiménez (Docente)", correo: "docente@example.com", rol: "docente" },
+  { nombre: "Diego Rojas (Estudiante)", correo: "estudiante@example.com", rol: "estudiante" },
 ];
 
 const CATALOGOS = {
-  tipos_produccion: ["Tesis", "Articulo cientifico", "Proyecto de investigacion", "Trabajo final de graduacion", "Ponencia"],
-  categorias: ["Pregrado", "Posgrado", "Investigacion aplicada", "Divulgacion"],
-  areas_conocimiento: ["Ingenieria del software", "Ciberseguridad", "Inteligencia artificial", "Ciencia de datos", "Redes"],
+  tipos_produccion: ["Tesis", "Artículo científico", "Proyecto de investigación", "Trabajo final de graduación", "Ponencia"],
+  categorias: ["Pregrado", "Posgrado", "Investigación aplicada", "Divulgación"],
+  areas_conocimiento: ["Ingeniería del software", "Ciberseguridad", "Inteligencia artificial", "Ciencia de datos", "Redes"],
   tecnologias: ["Java", "Python", "React", "MySQL", "Docker", "Node.js", "TensorFlow", "Kubernetes"],
   tipos_investigacion: ["Exploratoria", "Descriptiva", "Correlacional", "Aplicada"],
-  carreras: ["Ingenieria del Software", "Tecnico en Desarrollo de Software", "Maestria en Ciberseguridad", "Maestria en Datos"],
-  lineas_investigacion: ["Desarrollo de software seguro", "Aprendizaje automatico", "Arquitectura de software", "Computacion en la nube", "Analitica de datos"],
+  carreras: ["Ingeniería del Software", "Técnico en Desarrollo de Software", "Maestría en Ciberseguridad", "Maestría en Datos"],
+  lineas_investigacion: ["Desarrollo de software seguro", "Aprendizaje automático", "Arquitectura de software", "Computación en la nube", "Analítica de datos"],
 };
 
-// Piezas para armar titulos variados
+// Piezas para armar títulos variados
 const TEMAS = [
-  "Microservicios", "Deteccion de intrusos", "Analitica predictiva", "Vision por computadora",
-  "Seguridad en APIs REST", "Patrones de diseno", "Pruebas automatizadas",
-  "Sistemas de recomendacion", "Procesamiento de lenguaje natural", "Arquitecturas serverless",
+  "Microservicios", "Detección de intrusos", "Analítica predictiva", "Visión por computadora",
+  "Seguridad en APIs REST", "Patrones de diseño", "Pruebas automatizadas",
+  "Sistemas de recomendación", "Procesamiento de lenguaje natural", "Arquitecturas serverless",
 ];
 
+// Repetidos a propósito: unos años tienen más producciones que otros
+const ANIOS = [2025, 2024, 2022, 2025, 2023, 2026, 2024, 2021, 2025, 2024, 2023];
+
 const DOMINIOS = [
-  "banca digital", "salud publica", "educacion superior", "logistica", "gobierno digital",
+  "banca digital", "salud pública", "educación superior", "logística", "gobierno digital",
 ];
 
 const AUTORES = [
-  "Karla Solano", "Marco Jimenez", "Adriana Vargas", "Diego Rojas",
-  "Sofia Ramirez", "Andres Castro", "Laura Chinchilla",
+  "Karla Solano", "Marco Jiménez", "Adriana Vargas", "Diego Rojas",
+  "Sofía Ramírez", "Andrés Castro", "Laura Chinchilla",
 ];
 
 // Ejecuta el script schema.sql
@@ -81,7 +84,7 @@ async function cargarCatalogos() {
   }
 }
 
-// Genera producciones para que la busqueda y la paginacion tengan
+// Genera producciones para que la búsqueda y la paginación tengan
 // datos suficientes con que probarse.
 async function cargarProducciones(cantidad) {
   // Se borran las anteriores para no acumular en cada ejecucion
@@ -96,7 +99,7 @@ async function cargarProducciones(cantidad) {
     const tema = TEMAS[i % TEMAS.length];
     const vuelta = Math.floor(i / TEMAS.length);
     const dominio = DOMINIOS[(i + vuelta) % DOMINIOS.length];
-    const titulo = tema + " aplicado a " + dominio;
+    const titulo = tema + " en " + dominio;
 
     const resultado = await ejecutar(
       `INSERT INTO producciones
@@ -105,23 +108,23 @@ async function cargarProducciones(cantidad) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         titulo,
-        "Estudio sobre " + tema.toLowerCase() + " y su aplicacion en " + dominio + ". " +
-          "Se documenta el diseno, la implementacion y los resultados obtenidos.",
+        "Estudio sobre " + tema.toLowerCase() + " y su aplicación en " + dominio + ". " +
+          "Se documenta el diseño, la implementación y los resultados obtenidos.",
         tema.toLowerCase() + ", " + dominio,
-        2021 + (i % 5),
+        ANIOS[i % ANIOS.length],
         estados[i % estados.length],
         i % 4 === 0 ? "10.1000/cenfotec." + (1000 + i) : null,
         (i % 5) + 1,
         (i % 4) + 1,
-        (i % 5) + 1,
+        ((i * i) % 5) + 1,
         (i % 4) + 1,
-        (i % 4) + 1,
-        (i % 5) + 1,
+        ((i * i + i) % 7 % 4) + 1,
+        ((i * i + 2 * i) % 7 % 5) + 1,
         usuarios[i % usuarios.length].id,
       ]
     );
 
-    // Dos autores por produccion
+    // Dos autores por producción
     await ejecutar("INSERT INTO produccion_autor (produccion_id, nombre) VALUES (?, ?), (?, ?)", [
       resultado.insertId,
       AUTORES[i % AUTORES.length],
@@ -129,7 +132,7 @@ async function cargarProducciones(cantidad) {
       AUTORES[(i + 3) % AUTORES.length],
     ]);
 
-    // Dos tecnologias por produccion
+    // Dos tecnologías por producción
     const tec1 = (i % 8) + 1;
     const tec2 = ((i + 3) % 8) + 1;
     await ejecutar(
@@ -146,14 +149,14 @@ async function principal() {
   console.log("Cargando usuarios...");
   await cargarUsuarios();
 
-  console.log("Cargando catalogos...");
+  console.log("Cargando catálogos...");
   await cargarCatalogos();
 
   console.log("Cargando producciones de prueba...");
   await cargarProducciones(30);
 
   console.log("");
-  console.log("Listo. Los cuatro usuarios usan la misma contrasena: " + CLAVE_PRUEBAS);
+  console.log("Listo. Los cuatro usuarios usan la misma contraseña: " + CLAVE_PRUEBAS);
   console.log("");
   for (const u of USUARIOS) {
     console.log("  " + u.rol.padEnd(12) + u.correo);
@@ -161,7 +164,7 @@ async function principal() {
 
   if (process.env.CORREO_PRUEBAS) {
     console.log("");
-    console.log("Los codigos de verificacion se enviaran a: " + process.env.CORREO_PRUEBAS);
+    console.log("Los códigos de verificación se enviarán a: " + process.env.CORREO_PRUEBAS);
   }
 }
 

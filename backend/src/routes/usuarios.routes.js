@@ -67,18 +67,18 @@ router.post("/", async function (req, res, next) {
       return res.status(400).json({ error: "El nombre debe tener al menos 3 caracteres" });
     }
     if (!correo.includes("@")) {
-      return res.status(400).json({ error: "El correo no es valido" });
+      return res.status(400).json({ error: "El correo no es válido" });
     }
     if (contrasena.length < 8) {
-      return res.status(400).json({ error: "La contrasena debe tener al menos 8 caracteres" });
+      return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres" });
     }
     if (!ROLES.includes(rol)) {
-      return res.status(400).json({ error: "El rol no es valido" });
+      return res.status(400).json({ error: "El rol no es válido" });
     }
 
     const existente = await consultarUna("SELECT id FROM usuarios WHERE correo = ?", [correo]);
     if (existente) {
-      return res.status(409).json({ error: "Ese correo ya esta registrado" });
+      return res.status(409).json({ error: "Ese correo ya está registrado" });
     }
 
     const hash = await bcrypt.hash(contrasena, 10);
@@ -111,10 +111,10 @@ router.put("/:id", async function (req, res, next) {
       return res.status(400).json({ error: "El nombre debe tener al menos 3 caracteres" });
     }
     if (!correo.includes("@")) {
-      return res.status(400).json({ error: "El correo no es valido" });
+      return res.status(400).json({ error: "El correo no es válido" });
     }
     if (!ROLES.includes(rol)) {
-      return res.status(400).json({ error: "El rol no es valido" });
+      return res.status(400).json({ error: "El rol no es válido" });
     }
 
     const activo = req.body.activo === false || req.body.activo === 0 ? 0 : 1;
@@ -124,10 +124,10 @@ router.put("/:id", async function (req, res, next) {
       [nombre, correo, rol, activo, id]
     );
 
-    // La contrasena solo se cambia si viene en la peticion
+    // La contraseña solo se cambia si viene en la petición
     if (req.body.contrasena) {
       if (String(req.body.contrasena).length < 8) {
-        return res.status(400).json({ error: "La contrasena debe tener al menos 8 caracteres" });
+        return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres" });
       }
       const hash = await bcrypt.hash(String(req.body.contrasena), 10);
       await ejecutar("UPDATE usuarios SET contrasena_hash = ? WHERE id = ?", [hash, id]);
@@ -141,7 +141,7 @@ router.put("/:id", async function (req, res, next) {
 
 // DELETE /api/usuarios/:id
 // Es una baja logica: el usuario registro producciones y borrarlo
-// dejaria esos registros sin dueno.
+// dejaria esos registros sin dueño.
 router.delete("/:id", async function (req, res, next) {
   try {
     const id = Number(req.params.id);

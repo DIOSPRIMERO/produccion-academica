@@ -1,4 +1,4 @@
-// Consulta e importacion desde OpenAlex (API externa de produccion academica).
+// Consulta e importacion desde OpenAlex (API externa de producción académica).
 const express = require("express");
 const { consultarUna, ejecutar } = require("../config/database");
 const { autenticar, requierePermiso } = require("../middlewares/auth");
@@ -32,7 +32,7 @@ router.get("/buscar", async function (req, res, next) {
 
 // ------------------------------------------------------------
 // POST /api/externa/importar
-// Convierte un resultado de OpenAlex en una produccion del sistema.
+// Convierte un resultado de OpenAlex en una producción del sistema.
 // ------------------------------------------------------------
 router.post("/importar", async function (req, res, next) {
   try {
@@ -41,13 +41,13 @@ router.post("/importar", async function (req, res, next) {
     const tipoId = Number(req.body.tipoId);
 
     if (titulo.length < 5) {
-      return res.status(400).json({ error: "El titulo del registro externo no es valido" });
+      return res.status(400).json({ error: "El título del registro externo no es válido" });
     }
     if (!anio) {
-      return res.status(400).json({ error: "El registro externo no trae anio; registrelo a mano" });
+      return res.status(400).json({ error: "El registro externo no trae año; regístrelo a mano" });
     }
     if (!tipoId) {
-      return res.status(400).json({ error: "Debe indicar el tipo de produccion" });
+      return res.status(400).json({ error: "Debe indicar el tipo de producción" });
     }
 
     // No se importa dos veces el mismo DOI
@@ -56,12 +56,12 @@ router.post("/importar", async function (req, res, next) {
       const existente = await consultarUna("SELECT id FROM producciones WHERE doi = ?", [doi]);
       if (existente) {
         return res.status(409).json({
-          error: "Ese DOI ya fue importado (produccion numero " + existente.id + ")",
+          error: "Ese DOI ya fue importado (producción número " + existente.id + ")",
         });
       }
     }
 
-    // Lo importado entra como "revision": necesita que alguien lo valide
+    // Lo importado entra como "revisión": necesita que alguien lo valide
     const resultado = await ejecutar(
       `INSERT INTO producciones
         (titulo, resumen, palabras_clave, anio, estado, doi, tipo_id, area_id, carrera_id, usuario_id)
@@ -90,7 +90,7 @@ router.post("/importar", async function (req, res, next) {
       }
     }
 
-    res.status(201).json({ id: resultado.insertId, mensaje: "Registro importado en estado revision" });
+    res.status(201).json({ id: resultado.insertId, mensaje: "Registro importado en estado revisión" });
   } catch (error) {
     next(error);
   }

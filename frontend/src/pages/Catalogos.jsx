@@ -1,4 +1,4 @@
-// Mantenimientos de los 7 catalogos. Una sola pantalla los atiende
+// Mantenimientos de los 7 catálogos. Una sola pantalla los atiende
 // todos porque los siete tienen la misma forma (id y nombre).
 import { useCallback, useEffect, useState } from "react";
 import { apiCatalogos } from "../api/api";
@@ -8,13 +8,13 @@ import Modal from "../components/Modal";
 import Paginacion from "../components/Paginacion";
 
 const CATALOGOS = [
-  { nombre: "tipos-produccion", etiqueta: "Tipos de produccion", icono: "bi-journals" },
-  { nombre: "categorias", etiqueta: "Categorias", icono: "bi-tags" },
-  { nombre: "areas", etiqueta: "Areas de conocimiento", icono: "bi-diagram-3" },
-  { nombre: "tecnologias", etiqueta: "Tecnologias", icono: "bi-cpu" },
-  { nombre: "tipos-investigacion", etiqueta: "Tipos de investigacion", icono: "bi-search" },
+  { nombre: "tipos-produccion", etiqueta: "Tipos de producción", icono: "bi-journals" },
+  { nombre: "categorias", etiqueta: "Categorías", icono: "bi-tags" },
+  { nombre: "areas", etiqueta: "Áreas de conocimiento", icono: "bi-diagram-3" },
+  { nombre: "tecnologias", etiqueta: "Tecnologías", icono: "bi-cpu" },
+  { nombre: "tipos-investigacion", etiqueta: "Tipos de investigación", icono: "bi-search" },
   { nombre: "carreras", etiqueta: "Carreras", icono: "bi-mortarboard" },
-  { nombre: "lineas", etiqueta: "Lineas de investigacion", icono: "bi-signpost-split" },
+  { nombre: "lineas", etiqueta: "Líneas de investigación", icono: "bi-signpost-split" },
 ];
 
 function Catalogos() {
@@ -91,7 +91,7 @@ function Catalogos() {
       setPorEliminar(null);
       cargar();
     } catch (e) {
-      // El backend responde 409 si el registro esta en uso
+      // El backend responde 409 si el registro está en uso
       setError(e.message);
       setPorEliminar(null);
     }
@@ -105,7 +105,7 @@ function Catalogos() {
       <Mensaje tipo="danger" texto={error} onCerrar={() => setError("")} />
 
       <div className="row g-4">
-        {/* Menu de catalogos */}
+        {/* Menu de catálogos */}
         <div className="col-12 col-lg-3">
           <div className="list-group">
             {CATALOGOS.map((c) => (
@@ -125,7 +125,7 @@ function Catalogos() {
           </div>
         </div>
 
-        {/* Tabla del catalogo elegido */}
+        {/* Tabla del catálogo elegido */}
         <div className="col-12 col-lg-9">
           <div className="card">
             <div className="card-header bg-white d-flex flex-wrap gap-2 justify-content-between align-items-center">
@@ -228,7 +228,7 @@ function Catalogos() {
       </Modal>
 
       <Modal
-        titulo="Confirmar eliminacion"
+        titulo="Confirmar eliminación"
         abierto={porEliminar !== null}
         onCerrar={() => setPorEliminar(null)}
         tamano="sm"
@@ -244,8 +244,8 @@ function Catalogos() {
         }
       >
         <p className="mb-0">
-          Se eliminara <strong>{porEliminar && porEliminar.nombre}</strong>. Si alguna produccion
-          lo esta usando, el sistema no lo permitira.
+          Se eliminara <strong>{porEliminar && porEliminar.nombre}</strong>. Si alguna producción
+          lo está usando, el sistema no lo permitirá.
         </p>
       </Modal>
     </div>

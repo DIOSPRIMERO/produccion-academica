@@ -1,6 +1,6 @@
-// Inicio de sesion en dos pasos:
-//   paso 1: correo y contrasena
-//   paso 2: codigo de 6 digitos que llega por correo (Resend)
+// Inicio de sesión en dos pasos:
+//   paso 1: correo y contraseña
+//   paso 2: código de 6 dígitos que llega por correo (Resend)
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { apiAuth } from "../api/api";
@@ -8,20 +8,20 @@ import { useSesion } from "../SesionContexto";
 import Mensaje from "../components/Mensaje";
 
 // Cuentas que crea el script de datos de prueba.
-// Las cuatro usan la misma contrasena para facilitar la revision.
+// Las cuatro usan la misma contraseña para facilitar la revisión.
 const CLAVE = "Cenfotec2026!";
 
 const CUENTAS = [
-  { rol: "Administrador", correo: "admin@ucenfotec.ac.cr" },
-  { rol: "Coordinador", correo: "coordinador@ucenfotec.ac.cr" },
-  { rol: "Docente", correo: "docente@ucenfotec.ac.cr" },
-  { rol: "Estudiante", correo: "estudiante@ucenfotec.ac.cr" },
+  { rol: "Administrador", correo: "admin@example.com" },
+  { rol: "Coordinador", correo: "coordinador@example.com" },
+  { rol: "Docente", correo: "docente@example.com" },
+  { rol: "Estudiante", correo: "estudiante@example.com" },
 ];
 
 function Login() {
   const { usuario, iniciarSesion } = useSesion();
 
-  // "clave" = pidiendo correo y contrasena, "codigo" = pidiendo el codigo
+  // "clave" = pidiendo correo y contraseña, "código" = pidiendo el código
   const [paso, setPaso] = useState("clave");
   const [modo, setModo] = useState("login"); // login o registro
 
@@ -34,7 +34,7 @@ function Login() {
   const [aviso, setAviso] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  // Si ya hay sesion no tiene sentido mostrar el login
+  // Si ya hay sesión no tiene sentido mostrar el login
   if (usuario) {
     return <Navigate to="/" replace />;
   }
@@ -53,7 +53,7 @@ function Login() {
 
       await apiAuth.login(correo, contrasena);
       setPaso("codigo");
-      setAviso("Le enviamos un codigo de 6 digitos a " + correo);
+      setAviso("Le enviamos un código de 6 dígitos a " + correo);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -91,19 +91,19 @@ function Login() {
               <div className="card-body p-4">
                 <div className="text-center mb-4">
                   <i className="bi bi-mortarboard-fill text-primary fs-1"></i>
-                  <h1 className="h4 mt-2 mb-0">Produccion Academica</h1>
+                  <h1 className="h4 mt-2 mb-0">Producción Académica</h1>
                   <p className="text-secondary small mb-0">Universidad CENFOTEC</p>
                 </div>
 
                 <Mensaje tipo="danger" texto={error} />
                 <Mensaje tipo="info" texto={aviso} />
 
-                {/* PASO 2: el codigo del correo */}
+                {/* PASO 2: el código del correo */}
                 {paso === "codigo" ? (
                   <>
                     <div className="mb-3">
                       <label htmlFor="codigo" className="form-label">
-                        Codigo de verificacion
+                        Código de verificación
                       </label>
                       <input
                         id="codigo"
@@ -116,7 +116,7 @@ function Login() {
                         onKeyDown={(e) => e.key === "Enter" && enviarCodigo()}
                       />
                       <div className="form-text">
-                        El codigo vence en 10 minutos. Tiene 3 intentos.
+                        El código vence en 10 minutos. Tiene 3 intentos.
                       </div>
                     </div>
 
@@ -134,14 +134,14 @@ function Login() {
                     </button>
                   </>
                 ) : (
-                  /* PASO 1: correo y contrasena */
+                  /* PASO 1: correo y contraseña */
                   <>
                     <div className="btn-group w-100 mb-4">
                       <button
                         className={"btn btn-sm " + (modo === "login" ? "btn-primary" : "btn-outline-primary")}
                         onClick={() => { setModo("login"); setError(""); }}
                       >
-                        Iniciar sesion
+                        Iniciar sesión
                       </button>
                       <button
                         className={"btn btn-sm " + (modo === "registro" ? "btn-primary" : "btn-outline-primary")}
@@ -177,7 +177,7 @@ function Login() {
                     </div>
 
                     <div className="mb-4">
-                      <label htmlFor="contrasena" className="form-label">Contrasena</label>
+                      <label htmlFor="contrasena" className="form-label">Contraseña</label>
                       <input
                         id="contrasena"
                         type="password"
@@ -202,7 +202,7 @@ function Login() {
             </div>
           </div>
 
-          {/* Cuentas de prueba, para facilitar la revision */}
+          {/* Cuentas de prueba, para facilitar la revisión */}
           {paso === "clave" && (
             <div className="col-12 col-md-6 col-lg-4">
               <div className="card shadow-sm h-100">
@@ -210,7 +210,7 @@ function Login() {
                   <h2 className="h6">Cuentas de prueba</h2>
                   <p className="text-secondary small">
                     Cada rol ve opciones distintas. Pulse una para llenar el formulario.
-                    Las cuatro usan la contrasena <code>{CLAVE}</code>.
+                    Las cuatro usan la contraseña <code>{CLAVE}</code>.
                   </p>
 
                   <div className="list-group list-group-flush">
@@ -233,10 +233,11 @@ function Login() {
                     ))}
                   </div>
 
-                  <div className="alert alert-info small mt-3 mb-0">
+
+                  <p className="text-secondary small mt-3 mb-0">
                     <i className="bi bi-info-circle me-1"></i>
-                    
-                  </div>
+                    Sin correo configurado, el código sale en la terminal del backend.
+                  </p>
                 </div>
               </div>
             </div>

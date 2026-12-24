@@ -1,8 +1,8 @@
-// Etiqueta de color segun el estado de la produccion
+// Etiqueta de color según el estado de la producción
 function Estado({ estado }) {
   const estilos = {
     publicado: { clase: "text-bg-success", texto: "Publicado" },
-    revision: { clase: "text-bg-warning", texto: "En revision" },
+    revision: { clase: "text-bg-warning", texto: "En revisión" },
     borrador: { clase: "text-bg-secondary", texto: "Borrador" },
   };
 

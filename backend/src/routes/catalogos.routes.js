@@ -1,6 +1,6 @@
-// Mantenimientos de los 7 catalogos que pide la consigna.
+// Mantenimientos de los 7 catálogos.
 //
-// Los siete tienen la misma forma (id, nombre), asi que se usa una
+// Los siete tienen la misma forma (id, nombre), así que se usa una
 // lista de tablas permitidas y un solo conjunto de rutas. La lista
 // blanca es importante: el nombre de la tabla se pega al SQL y no
 // puede venir directo del usuario.
@@ -25,17 +25,17 @@ const TABLAS = {
 
 // Etiquetas para mostrar en la interfaz
 const ETIQUETAS = {
-  "tipos-produccion": "Tipos de produccion",
-  categorias: "Categorias",
-  areas: "Areas de conocimiento",
-  tecnologias: "Tecnologias",
-  "tipos-investigacion": "Tipos de investigacion",
+  "tipos-produccion": "Tipos de producción",
+  categorias: "Categorías",
+  areas: "Áreas de conocimiento",
+  tecnologias: "Tecnologías",
+  "tipos-investigacion": "Tipos de investigación",
   carreras: "Carreras",
-  lineas: "Lineas de investigacion",
+  lineas: "Líneas de investigación",
 };
 
 // ------------------------------------------------------------
-// GET /api/catalogos  -> todos los catalogos de una sola vez.
+// GET /api/catalogos  -> todos los catálogos de una sola vez.
 // El frontend lo usa para llenar los select de los formularios.
 // ------------------------------------------------------------
 router.get("/", async function (req, res, next) {
@@ -65,13 +65,13 @@ router.get("/lista", function (req, res) {
 });
 
 // ------------------------------------------------------------
-// GET /api/catalogos/:nombre  -> un catalogo, con busqueda y paginacion
+// GET /api/catalogos/:nombre  -> un catálogo, con búsqueda y paginación
 // ------------------------------------------------------------
 router.get("/:nombre", requierePermiso("produccion.consultar"), async function (req, res, next) {
   try {
     const tabla = TABLAS[req.params.nombre];
     if (!tabla) {
-      return res.status(404).json({ error: "Ese catalogo no existe" });
+      return res.status(404).json({ error: "Ese catálogo no existe" });
     }
 
     const pagina = Math.max(1, Number(req.query.pagina) || 1);
@@ -118,7 +118,7 @@ router.post("/:nombre", requierePermiso("catalogos.gestionar"), async function (
   try {
     const tabla = TABLAS[req.params.nombre];
     if (!tabla) {
-      return res.status(404).json({ error: "Ese catalogo no existe" });
+      return res.status(404).json({ error: "Ese catálogo no existe" });
     }
 
     const nombre = String(req.body.nombre || "").trim();
@@ -140,7 +140,7 @@ router.put("/:nombre/:id", requierePermiso("catalogos.gestionar"), async functio
   try {
     const tabla = TABLAS[req.params.nombre];
     if (!tabla) {
-      return res.status(404).json({ error: "Ese catalogo no existe" });
+      return res.status(404).json({ error: "Ese catálogo no existe" });
     }
 
     const nombre = String(req.body.nombre || "").trim();
@@ -165,14 +165,14 @@ router.put("/:nombre/:id", requierePermiso("catalogos.gestionar"), async functio
 
 // ------------------------------------------------------------
 // DELETE /api/catalogos/:nombre/:id
-// Si el registro esta usado por una produccion, MySQL lo impide y
+// Si el registro esta usado por una producción, MySQL lo impide y
 // el manejador de errores responde 409.
 // ------------------------------------------------------------
 router.delete("/:nombre/:id", requierePermiso("catalogos.gestionar"), async function (req, res, next) {
   try {
     const tabla = TABLAS[req.params.nombre];
     if (!tabla) {
-      return res.status(404).json({ error: "Ese catalogo no existe" });
+      return res.status(404).json({ error: "Ese catálogo no existe" });
     }
 
     const resultado = await ejecutar("DELETE FROM " + tabla + " WHERE id = ?", [

@@ -1,5 +1,5 @@
-// Listado de produccion academica con busqueda, filtros y paginacion.
-// La busqueda y la paginacion las resuelve el servidor: aqui solo se
+// Listado de producción académica con búsqueda, filtros y paginación.
+// La búsqueda y la paginación las resuelve el servidor: aquí solo se
 // envian los criterios y se muestra lo que devuelve.
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -50,9 +50,9 @@ function Producciones() {
   const [enEdicion, setEnEdicion] = useState(null);
   const [porEliminar, setPorEliminar] = useState(null);
 
-  // Los catalogos y los anios se piden una sola vez
+  // Los catálogos y los años se piden una sola vez
   useEffect(() => {
-    apiCatalogos.todos().then(setCatalogos).catch(() => setError("No se pudieron cargar los catalogos"));
+    apiCatalogos.todos().then(setCatalogos).catch(() => setError("No se pudieron cargar los catálogos"));
     apiProducciones.anios().then((r) => setAnios(r.datos)).catch(() => {});
   }, []);
 
@@ -73,13 +73,13 @@ function Producciones() {
   }, []);
 
   // Se espera un momento antes de consultar, para no lanzar una
-  // peticion por cada letra que se escribe en la busqueda.
+  // petición por cada letra que se escribe en la búsqueda.
   useEffect(() => {
     const temporizador = setTimeout(() => cargar(filtros), 350);
     return () => clearTimeout(temporizador);
   }, [filtros, cargar]);
 
-  // Cualquier cambio de filtro vuelve a la pagina 1
+  // Cualquier cambio de filtro vuelve a la página 1
   function cambiarFiltro(campo, valor) {
     setFiltros({ ...filtros, [campo]: valor, pagina: 1 });
   }
@@ -87,7 +87,7 @@ function Producciones() {
   async function eliminar() {
     try {
       await apiProducciones.eliminar(porEliminar.id);
-      setAviso("Se elimino la produccion.");
+      setAviso("Se eliminó la producción.");
       setPorEliminar(null);
       cargar(filtros);
     } catch (e) {
@@ -99,18 +99,18 @@ function Producciones() {
   // Los select de filtro, armados de una lista
   const filtrosSelect = [
     { campo: "tipo", etiqueta: "Tipo", opciones: "tipos-produccion" },
-    { campo: "categoria", etiqueta: "Categoria", opciones: "categorias" },
-    { campo: "area", etiqueta: "Area", opciones: "areas" },
+    { campo: "categoria", etiqueta: "Categoría", opciones: "categorias" },
+    { campo: "area", etiqueta: "Área", opciones: "areas" },
     { campo: "carrera", etiqueta: "Carrera", opciones: "carreras" },
-    { campo: "linea", etiqueta: "Linea de investigacion", opciones: "lineas" },
-    { campo: "tipoInvestigacion", etiqueta: "Tipo de investigacion", opciones: "tipos-investigacion" },
-    { campo: "tecnologia", etiqueta: "Tecnologia", opciones: "tecnologias" },
+    { campo: "linea", etiqueta: "Línea de investigación", opciones: "lineas" },
+    { campo: "tipoInvestigacion", etiqueta: "Tipo de investigación", opciones: "tipos-investigacion" },
+    { campo: "tecnologia", etiqueta: "Tecnología", opciones: "tecnologias" },
   ];
 
   return (
     <div className="container py-4">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <h1 className="h3 mb-0">Produccion academica</h1>
+        <h1 className="h3 mb-0">Producción académica</h1>
 
         {puede(usuario, "produccion.crear") && (
           <button
@@ -121,7 +121,7 @@ function Producciones() {
             }}
           >
             <i className="bi bi-plus-lg me-1"></i>
-            Registrar produccion
+            Registrar producción
           </button>
         )}
       </div>
@@ -129,7 +129,7 @@ function Producciones() {
       <Mensaje tipo="success" texto={aviso} onCerrar={() => setAviso("")} />
       <Mensaje tipo="danger" texto={error} onCerrar={() => setError("")} />
 
-      {/* Busqueda y filtros */}
+      {/* Búsqueda y filtros */}
       <div className="card mb-4">
         <div className="card-body">
           <div className="row g-2">
@@ -141,7 +141,7 @@ function Producciones() {
                 <input
                   type="search"
                   className="form-control"
-                  placeholder="Buscar por titulo, resumen o palabras clave..."
+                  placeholder="Buscar por título, resumen o palabras clave..."
                   value={filtros.busqueda}
                   onChange={(e) => cambiarFiltro("busqueda", e.target.value)}
                 />
@@ -157,12 +157,12 @@ function Producciones() {
                   setFiltros({ ...filtros, ordenarPor, direccion, pagina: 1 });
                 }}
               >
-                <option value="creado_en:desc">Mas recientes</option>
-                <option value="creado_en:asc">Mas antiguas</option>
-                <option value="anio:desc">Anio (mayor a menor)</option>
-                <option value="anio:asc">Anio (menor a mayor)</option>
-                <option value="titulo:asc">Titulo (A-Z)</option>
-                <option value="titulo:desc">Titulo (Z-A)</option>
+                <option value="creado_en:desc">Más recientes</option>
+                <option value="creado_en:asc">Más antiguas</option>
+                <option value="anio:desc">Año (mayor a menor)</option>
+                <option value="anio:asc">Año (menor a mayor)</option>
+                <option value="titulo:asc">Título (A-Z)</option>
+                <option value="titulo:desc">Título (Z-A)</option>
               </select>
             </div>
 
@@ -210,7 +210,7 @@ function Producciones() {
               ))}
 
               <div className="col-12 col-md-6 col-lg-3">
-                <label className="form-label small">Anio</label>
+                <label className="form-label small">Año</label>
                 <select
                   className="form-select form-select-sm"
                   value={filtros.anio}
@@ -232,7 +232,7 @@ function Producciones() {
                 >
                   <option value="">Todos</option>
                   <option value="publicado">Publicado</option>
-                  <option value="revision">En revision</option>
+                  <option value="revision">En revisión</option>
                   <option value="borrador">Borrador</option>
                 </select>
               </div>
@@ -265,10 +265,10 @@ function Producciones() {
               <table className="table table-hover align-middle mb-0">
                 <thead className="table-light">
                   <tr>
-                    <th>Titulo</th>
+                    <th>Título</th>
                     <th className="d-none d-md-table-cell">Autores</th>
                     <th className="d-none d-lg-table-cell">Tipo</th>
-                    <th className="text-center">Anio</th>
+                    <th className="text-center">Año</th>
                     <th className="text-center">Estado</th>
                     <th className="text-center">PDF</th>
                     <th className="text-end">Acciones</th>
@@ -353,13 +353,13 @@ function Producciones() {
         catalogos={catalogos}
         onCerrar={() => setFormularioAbierto(false)}
         onGuardado={() => {
-          setAviso(enEdicion ? "Produccion modificada." : "Produccion registrada.");
+          setAviso(enEdicion ? "Producción modificada." : "Producción registrada.");
           cargar(filtros);
         }}
       />
 
       <Modal
-        titulo="Confirmar eliminacion"
+        titulo="Confirmar eliminación"
         abierto={porEliminar !== null}
         onCerrar={() => setPorEliminar(null)}
         tamano="sm"
@@ -376,7 +376,7 @@ function Producciones() {
       >
         <p className="mb-0">
           Se eliminara <strong>{porEliminar && porEliminar.titulo}</strong> con sus autores,
-          tecnologias y el documento adjunto. Esta accion no se puede deshacer.
+          tecnologías y el documento adjunto. Esta acción no se puede deshacer.
         </p>
       </Modal>
     </div>

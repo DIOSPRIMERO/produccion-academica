@@ -8,11 +8,11 @@ const app = require("../src/app");
 const { pool, consultarUna } = require("../src/config/database");
 const { firmarToken } = require("../src/middlewares/auth");
 
-// La contrasena que usa la semilla para los cuatro usuarios
+// La contraseña que usa la semilla para los cuatro usuarios
 const CLAVE = process.env.CLAVE_PRUEBAS || "Cenfotec2026!";
 
 // Tokens de cada rol. Se firman directamente para no tener que pasar
-// por el codigo de verificacion en cada prueba.
+// por el código de verificación en cada prueba.
 const tokens = {};
 
 beforeAll(async () => {
@@ -37,11 +37,11 @@ function como(rol) {
   return { Authorization: "Bearer " + tokens[rol] };
 }
 
-// Cuerpo valido para crear una produccion
+// Cuerpo válido para crear una producción
 function nuevaProduccion(extra) {
   return Object.assign(
     {
-      titulo: "Produccion de prueba " + Date.now(),
+      titulo: "Producción de prueba " + Date.now(),
       resumen: "Resumen escrito por las pruebas automatizadas.",
       palabrasClave: "pruebas, vitest",
       anio: 2024,
@@ -67,11 +67,11 @@ describe("GET /api/salud", () => {
   });
 });
 
-describe("Autenticacion", () => {
-  it("el login pide el codigo de verificacion en lugar de dar el token", async () => {
+describe("Autenticación", () => {
+  it("el login pide el código de verificación en lugar de dar el token", async () => {
     const r = await request(app)
       .post("/api/auth/login")
-      .send({ correo: "admin@ucenfotec.ac.cr", contrasena: CLAVE });
+      .send({ correo: "admin@example.com", contrasena: CLAVE });
 
     expect(r.status).toBe(200);
     expect(r.body.requiereVerificacion).toBe(true);
@@ -79,10 +79,10 @@ describe("Autenticacion", () => {
     expect(r.body.token).toBeUndefined();
   });
 
-  it("rechaza una contrasena incorrecta", async () => {
+  it("rechaza una contraseña incorrecta", async () => {
     const r = await request(app)
       .post("/api/auth/login")
-      .send({ correo: "admin@ucenfotec.ac.cr", contrasena: "equivocada" });
+      .send({ correo: "admin@example.com", contrasena: "equivocada" });
 
     expect(r.status).toBe(401);
   });
@@ -90,33 +90,33 @@ describe("Autenticacion", () => {
   it("responde igual si el correo no existe (no revela cuentas)", async () => {
     const r = await request(app)
       .post("/api/auth/login")
-      .send({ correo: "nadie@ucenfotec.ac.cr", contrasena: "Cualquiera1" });
+      .send({ correo: "nadie@example.com", contrasena: "Cualquiera1" });
 
     expect(r.status).toBe(401);
   });
 
-  it("el codigo de verificacion incorrecto no da acceso", async () => {
+  it("el código de verificación incorrecto no da acceso", async () => {
     await request(app)
       .post("/api/auth/login")
-      .send({ correo: "docente@ucenfotec.ac.cr", contrasena: CLAVE });
+      .send({ correo: "docente@example.com", contrasena: CLAVE });
 
     const r = await request(app)
       .post("/api/auth/verificar")
-      .send({ correo: "docente@ucenfotec.ac.cr", codigo: "000000" });
+      .send({ correo: "docente@example.com", codigo: "000000" });
 
-    // puede fallar por codigo incorrecto (401); nunca debe dar token
+    // puede fallar por código incorrecto (401); nunca debe dar token
     expect(r.status).toBe(401);
     expect(r.body.token).toBeUndefined();
   });
 
-  it("el codigo correcto entrega el token y los permisos", async () => {
+  it("el código correcto entrega el token y los permisos", async () => {
     await request(app)
       .post("/api/auth/login")
-      .send({ correo: "estudiante@ucenfotec.ac.cr", contrasena: CLAVE });
+      .send({ correo: "estudiante@example.com", contrasena: CLAVE });
 
-    // Se lee el codigo de la base, tal como lo recibiria el usuario por correo
+    // Se lee el código de la base, tal como lo recibiria el usuario por correo
     const usuario = await consultarUna("SELECT id FROM usuarios WHERE correo = ?", [
-      "estudiante@ucenfotec.ac.cr",
+      "estudiante@example.com",
     ]);
     const registro = await consultarUna(
       "SELECT codigo FROM codigos_verificacion WHERE usuario_id = ? AND usado = 0 ORDER BY id DESC LIMIT 1",
@@ -125,13 +125,13 @@ describe("Autenticacion", () => {
 
     const r = await request(app)
       .post("/api/auth/verificar")
-      .send({ correo: "estudiante@ucenfotec.ac.cr", codigo: registro.codigo });
+      .send({ correo: "estudiante@example.com", codigo: registro.codigo });
 
     expect(r.status).toBe(200);
     expect(typeof r.body.token).toBe("string");
     expect(r.body.usuario.rol).toBe("estudiante");
     expect(r.body.usuario.permisos).toContain("produccion.consultar");
-    // la contrasena nunca sale en la respuesta
+    // la contraseña nunca sale en la respuesta
     expect(JSON.stringify(r.body)).not.toContain("hash");
   });
 
@@ -147,7 +147,7 @@ describe("Autenticacion", () => {
     expect(r.status).toBe(401);
   });
 
-  it("un token invalido se rechaza", async () => {
+  it("un token inválido se rechaza", async () => {
     const r = await request(app)
       .get("/api/producciones")
       .set({ Authorization: "Bearer token.falso.aqui" });
@@ -157,7 +157,7 @@ describe("Autenticacion", () => {
 });
 
 describe("Consulta de producciones", () => {
-  it("devuelve datos y datos de paginacion", async () => {
+  it("devuelve datos y datos de paginación", async () => {
     const r = await request(app).get("/api/producciones").set(como("admin"));
 
     expect(r.status).toBe(200);
@@ -165,7 +165,7 @@ describe("Consulta de producciones", () => {
     expect(r.body.paginacion.total).toBeGreaterThan(0);
   });
 
-  it("la pagina 2 trae registros distintos a la 1", async () => {
+  it("la página 2 trae registros distintos a la 1", async () => {
     const p1 = await request(app)
       .get("/api/producciones?pagina=1&porPagina=5&ordenarPor=titulo&direccion=asc")
       .set(como("admin"));
@@ -181,7 +181,7 @@ describe("Consulta de producciones", () => {
     expect(ids1.some((id) => ids2.includes(id))).toBe(false);
   });
 
-  it("ordena por anio de forma ascendente", async () => {
+  it("ordena por año de forma ascendente", async () => {
     const r = await request(app)
       .get("/api/producciones?ordenarPor=anio&direccion=asc&porPagina=30")
       .set(como("admin"));
@@ -190,7 +190,7 @@ describe("Consulta de producciones", () => {
     expect(anios).toEqual([...anios].sort((a, b) => a - b));
   });
 
-  it("busca por texto en el titulo y el resumen", async () => {
+  it("busca por texto en el título y el resumen", async () => {
     const r = await request(app)
       .get("/api/producciones?busqueda=microservicios")
       .set(como("admin"));
@@ -208,7 +208,7 @@ describe("Consulta de producciones", () => {
     }
   });
 
-  it("combina filtro de anio y tipo en una sola consulta", async () => {
+  it("combina filtro de año y tipo en una sola consulta", async () => {
     const r = await request(app)
       .get("/api/producciones?anio=2023&tipo=1&porPagina=30")
       .set(como("admin"));
@@ -220,7 +220,7 @@ describe("Consulta de producciones", () => {
     }
   });
 
-  it("filtra por tecnologia", async () => {
+  it("filtra por tecnología", async () => {
     const r = await request(app)
       .get("/api/producciones?tecnologia=1&porPagina=30")
       .set(como("admin"));
@@ -231,7 +231,7 @@ describe("Consulta de producciones", () => {
     }
   });
 
-  it("no falla cuando la busqueda no encuentra nada", async () => {
+  it("no falla cuando la búsqueda no encuentra nada", async () => {
     const r = await request(app)
       .get("/api/producciones?busqueda=zzzznoexistezzzz")
       .set(como("admin"));
@@ -247,7 +247,7 @@ describe("Consulta de producciones", () => {
   });
 });
 
-describe("Registro y edicion de producciones", () => {
+describe("Registro y edición de producciones", () => {
   it("crea, consulta, edita y borra un registro", async () => {
     const creada = await request(app)
       .post("/api/producciones")
@@ -266,10 +266,10 @@ describe("Registro y edicion de producciones", () => {
     const editada = await request(app)
       .put("/api/producciones/" + id)
       .set(como("admin"))
-      .send(nuevaProduccion({ titulo: "Titulo corregido en la prueba", estado: "publicado" }));
+      .send(nuevaProduccion({ titulo: "Título corregido en la prueba", estado: "publicado" }));
 
     expect(editada.status).toBe(200);
-    expect(editada.body.titulo).toBe("Titulo corregido en la prueba");
+    expect(editada.body.titulo).toBe("Título corregido en la prueba");
     expect(editada.body.estado).toBe("publicado");
 
     const borrada = await request(app).delete("/api/producciones/" + id).set(como("admin"));
@@ -279,7 +279,7 @@ describe("Registro y edicion de producciones", () => {
     expect(despues.status).toBe(404);
   });
 
-  it("rechaza un titulo demasiado corto", async () => {
+  it("rechaza un título demasiado corto", async () => {
     const r = await request(app)
       .post("/api/producciones")
       .set(como("admin"))
@@ -297,7 +297,7 @@ describe("Registro y edicion de producciones", () => {
     expect(r.status).toBe(400);
   });
 
-  it("rechaza un anio fuera de rango", async () => {
+  it("rechaza un año fuera de rango", async () => {
     const r = await request(app)
       .post("/api/producciones")
       .set(como("admin"))
@@ -333,7 +333,7 @@ describe("Permisos por rol (RBAC)", () => {
     await request(app).delete("/api/producciones/" + creada.body.id).set(como("admin"));
   });
 
-  it("el docente NO puede editar la produccion de otro", async () => {
+  it("el docente NO puede editar la producción de otro", async () => {
     const ajena = await request(app)
       .post("/api/producciones")
       .set(como("admin"))
@@ -342,7 +342,7 @@ describe("Permisos por rol (RBAC)", () => {
     const r = await request(app)
       .put("/api/producciones/" + ajena.body.id)
       .set(como("docente"))
-      .send(nuevaProduccion({ titulo: "Intento de edicion no permitida" }));
+      .send(nuevaProduccion({ titulo: "Intento de edición no permitida" }));
 
     expect(r.status).toBe(403);
 
@@ -360,21 +360,21 @@ describe("Permisos por rol (RBAC)", () => {
     const r = await request(app)
       .put("/api/producciones/" + propia.body.id)
       .set(como("docente"))
-      .send(nuevaProduccion({ titulo: "Edicion valida de produccion propia" }));
+      .send(nuevaProduccion({ titulo: "Edición valida de producción propia" }));
 
     expect(r.status).toBe(200);
 
     await request(app).delete("/api/producciones/" + propia.body.id).set(como("admin"));
   });
 
-  it("el docente NO administra catalogos, el coordinador SI", async () => {
+  it("el docente NO administra catálogos, el coordinador SI", async () => {
     const negado = await request(app)
       .post("/api/catalogos/categorias")
       .set(como("docente"))
-      .send({ nombre: "Categoria no permitida" });
+      .send({ nombre: "Categoría no permitida" });
     expect(negado.status).toBe(403);
 
-    const nombre = "Categoria de prueba " + Date.now();
+    const nombre = "Categoría de prueba " + Date.now();
     const permitido = await request(app)
       .post("/api/catalogos/categorias")
       .set(como("coordinador"))
@@ -395,8 +395,8 @@ describe("Permisos por rol (RBAC)", () => {
   });
 });
 
-describe("Mantenimientos de catalogos", () => {
-  it("devuelve los siete catalogos de una sola vez", async () => {
+describe("Mantenimientos de catálogos", () => {
+  it("devuelve los siete catálogos de una sola vez", async () => {
     const r = await request(app).get("/api/catalogos").set(como("admin"));
 
     expect(r.status).toBe(200);
@@ -405,7 +405,7 @@ describe("Mantenimientos de catalogos", () => {
   });
 
   it("crea, edita y borra un registro", async () => {
-    const nombre = "Tecnologia de prueba " + Date.now();
+    const nombre = "Tecnología de prueba " + Date.now();
 
     const creada = await request(app)
       .post("/api/catalogos/tecnologias")
@@ -425,7 +425,7 @@ describe("Mantenimientos de catalogos", () => {
     expect(borrada.status).toBe(204);
   });
 
-  it("no permite borrar un catalogo que esta en uso", async () => {
+  it("no permite borrar un catálogo que está en uso", async () => {
     // el tipo 1 lo usan las producciones cargadas por la semilla
     const r = await request(app).delete("/api/catalogos/tipos-produccion/1").set(como("admin"));
     expect(r.status).toBe(409);
@@ -440,14 +440,14 @@ describe("Mantenimientos de catalogos", () => {
     expect(r.status).toBe(400);
   });
 
-  it("devuelve 404 para un catalogo inexistente", async () => {
+  it("devuelve 404 para un catálogo inexistente", async () => {
     const r = await request(app).get("/api/catalogos/inventado").set(como("admin"));
     expect(r.status).toBe(404);
   });
 });
 
-describe("Gestion documental", () => {
-  // PDF minimo valido, suficiente para que Multer lo acepte
+describe("Gestión documental", () => {
+  // PDF mínimo válido, suficiente para que Multer lo acepte
   const PDF = Buffer.from(
     "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n",
     "utf8"
@@ -506,7 +506,7 @@ describe("Gestion documental", () => {
     await request(app).delete("/api/producciones/" + creada.body.id).set(como("admin"));
   });
 
-  it("devuelve 404 si la produccion no tiene documento", async () => {
+  it("devuelve 404 si la producción no tiene documento", async () => {
     const creada = await request(app)
       .post("/api/producciones")
       .set(como("admin"))

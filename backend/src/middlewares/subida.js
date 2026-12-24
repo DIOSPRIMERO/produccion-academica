@@ -14,7 +14,7 @@ const almacenamiento = multer.diskStorage({
     cb(null, carpeta);
   },
   filename: function (req, archivo, cb) {
-    // Nombre unico para que dos archivos con el mismo nombre no choquen.
+    // Nombre único para que dos archivos con el mismo nombre no choquen.
     const unico = Date.now() + "-" + Math.round(Math.random() * 1e9);
     cb(null, unico + ".pdf");
   },
@@ -22,7 +22,7 @@ const almacenamiento = multer.diskStorage({
 
 const MAX_MB = Number(process.env.SUBIDA_MAX_MB) || 10;
 
-// Solo PDF y con limite de tamano, como pide la consigna.
+// Solo PDF y con límite de tamaño.
 const subirPdf = multer({
   storage: almacenamiento,
   limits: { fileSize: MAX_MB * 1024 * 1024 },

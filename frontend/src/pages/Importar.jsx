@@ -1,5 +1,5 @@
-// Busqueda en OpenAlex e importacion de resultados al sistema.
-// OpenAlex es una API publica de produccion academica (no pide clave).
+// Búsqueda en OpenAlex e importacion de resultados al sistema.
+// OpenAlex es una API pública de producción académica (no pide clave).
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiCatalogos, apiExterna } from "../api/api";
@@ -59,11 +59,11 @@ function Importar() {
 
   async function importar() {
     if (!tipoId) {
-      setErrorModal("Seleccione el tipo de produccion");
+      setErrorModal("Seleccione el tipo de producción");
       return;
     }
     if (!elegido.anio) {
-      setErrorModal("Este registro no trae anio. Registrelo a mano desde el listado.");
+      setErrorModal("Este registro no trae año. Regístrelo a mano desde el listado.");
       return;
     }
 
@@ -96,7 +96,7 @@ function Importar() {
     <div className="container py-4">
       <h1 className="h3 mb-1">Importar desde OpenAlex</h1>
       <p className="text-secondary">
-        Busque publicaciones en OpenAlex y agreguelas al repositorio de la universidad.
+        Busque publicaciones en OpenAlex y agréguelas al repositorio de la universidad.
       </p>
 
       <Mensaje tipo="danger" texto={error} onCerrar={() => setError("")} />
@@ -107,7 +107,7 @@ function Importar() {
             <input
               type="search"
               className="form-control"
-              placeholder="Tema, titulo o autor. Ejemplo: microservices security"
+              placeholder="Tema, título o autor. Ejemplo: microservices security"
               value={termino}
               onChange={(e) => setTermino(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && buscar()}
@@ -194,17 +194,17 @@ function Importar() {
           <>
             <p className="mb-1"><strong>{elegido.titulo}</strong></p>
             <p className="text-secondary small">
-              {elegido.autores.length} autor(es) &middot; {elegido.anio || "sin anio"}
+              {elegido.autores.length} autor(es) &middot; {elegido.anio || "sin año"}
             </p>
             <hr />
             <p className="small text-secondary">
-              El titulo, autores, resumen y DOI se toman de OpenAlex. Complete la
-              clasificacion de la universidad. El registro entra como &quot;En revision&quot;.
+              El título, autores, resumen y DOI se toman de OpenAlex. Complete la
+              clasificación de la universidad. El registro entra como &quot;En revisión&quot;.
             </p>
 
             <div className="mb-3">
               <label htmlFor="i-tipo" className="form-label">
-                Tipo de produccion <span className="text-danger">*</span>
+                Tipo de producción <span className="text-danger">*</span>
               </label>
               <select
                 id="i-tipo"
@@ -222,7 +222,7 @@ function Importar() {
 
             <div className="row g-3">
               <div className="col-12 col-sm-6">
-                <label htmlFor="i-area" className="form-label">Area</label>
+                <label htmlFor="i-area" className="form-label">Área</label>
                 <select
                   id="i-area"
                   className="form-select"

@@ -1,5 +1,5 @@
-// Configuracion del linter. Se mantiene simple: reglas
-// recomendadas mas unas pocas que ayudan a evitar errores.
+// Configuración del linter. Se mantiene simple: reglas
+// recomendadas más unas pocas que ayudan a evitar errores.
 const js = require("@eslint/js");
 
 module.exports = [
@@ -29,7 +29,7 @@ module.exports = [
     },
   },
   {
-    // Los archivos de prueba usan modulos ES (import) porque asi los lee Vitest
+    // Los archivos de prueba usan modulos ES (import) porque así los lee Vitest
     files: ["tests/**/*.js"],
     languageOptions: {
       ecmaVersion: 2022,

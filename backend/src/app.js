@@ -1,4 +1,4 @@
-// Configuracion de Express. El orden de los middleware importa:
+// Configuración de Express. El orden de los middleware importa:
 // cors y express.json van ANTES de las rutas, y el manejador de
 // errores va SIEMPRE al final.
 const express = require("express");
@@ -11,10 +11,10 @@ const app = express();
 // 1. CORS: permite que el frontend (otro puerto) llame al API
 app.use(cors());
 
-// 2. Lectura del cuerpo JSON. Sin esto req.body llega vacio.
+// 2. Lectura del cuerpo JSON. Sin esto req.body llega vacío.
 app.use(express.json());
 
-// 3. Endpoint de salud, sin autenticacion.
+// 3. Endpoint de salud, sin autenticación.
 app.get("/api/salud", function (req, res) {
   res.json({ estado: "ok", fecha: new Date().toISOString() });
 });
@@ -31,7 +31,7 @@ app.use("/api/externa", require("./routes/externa.routes"));
 // 5. Ruta inexistente
 app.use(rutaNoEncontrada);
 
-// 6. Manejador de errores: siempre el ultimo
+// 6. Manejador de errores: siempre el último
 app.use(manejarErrores);
 
 module.exports = app;

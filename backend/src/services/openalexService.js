@@ -1,12 +1,12 @@
 // ============================================================
-// OpenAlex (API publica de produccion academica, sin clave)
+// OpenAlex (API pública de producción académica, sin clave)
 //
 // Se consulta desde el backend y se normaliza la respuesta a una
 // estructura propia del proyecto, para que el frontend no dependa
 // del formato de OpenAlex.
 // ============================================================
 
-// OpenAlex entrega el resumen como "indice invertido":
+// OpenAlex entrega el resumen como "índice invertido":
 // { "palabra": [posiciones] }. Hay que rearmar el texto.
 function rearmarResumen(indice) {
   if (!indice) return null;
@@ -25,7 +25,7 @@ function rearmarResumen(indice) {
 // Convierte un resultado de OpenAlex al formato que usa el proyecto.
 function normalizar(obra) {
   return {
-    titulo: obra.display_name || "Sin titulo",
+    titulo: obra.display_name || "Sin título",
     anio: obra.publication_year || null,
     doi: obra.doi ? String(obra.doi).replace("https://doi.org/", "") : null,
     resumen: rearmarResumen(obra.abstract_inverted_index),
@@ -55,7 +55,7 @@ async function buscar(termino, cantidad) {
   const respuesta = await fetch("https://api.openalex.org/works?" + parametros);
 
   if (!respuesta.ok) {
-    throw new Error("OpenAlex respondio con estado " + respuesta.status);
+    throw new Error("OpenAlex respondió con estado " + respuesta.status);
   }
 
   const datos = await respuesta.json();

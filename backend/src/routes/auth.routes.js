@@ -1,9 +1,10 @@
-// Rutas de autenticacion, con verificacion en dos pasos (2FA).
+// Rutas de autenticación, con verificación en dos pasos (2FA).
 //
 // Ciclo del login:
-//   1. POST /login          -> valida correo y contrasena
-//   2. el backend genera un codigo de 6 digitos y lo envia por correo
-//   3. POST /verificar      -> valida el codigo y entrega el token
+//   1. POST /login          -> valida correo y contraseña
+//   2. el backend genera un código de 6 dígitos y lo envia por correo
+//   3. POST /verificar      -> valida el código y entrega el token
+const crypto = require("crypto");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const { consultarUna, ejecutar } = require("../config/database");
@@ -13,17 +14,17 @@ const { enviarCodigoVerificacion } = require("../services/correoService");
 
 const router = express.Router();
 
-// Minutos que dura el codigo antes de vencer
+// Minutos que dura el código antes de vencer
 const MINUTOS_VIGENCIA = 10;
-// Intentos permitidos antes de invalidar el codigo
+// Intentos permitidos antes de invalidar el código
 const MAX_INTENTOS = 3;
 
-// Genera un codigo de 6 digitos como texto (con ceros a la izquierda).
+// Genera un código de 6 dígitos como texto (con ceros a la izquierda).
 function generarCodigo() {
-  return String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+  return String(crypto.randomInt(1000000)).padStart(6, "0");
 }
 
-// Datos del usuario que se devuelven al frontend (sin la contrasena).
+// Datos del usuario que se devuelven al frontend (sin la contraseña).
 function datosPublicos(usuario) {
   return {
     id: usuario.id,
@@ -43,7 +44,7 @@ router.post("/login", async function (req, res, next) {
     const contrasena = String(req.body.contrasena || "");
 
     if (!correo || !contrasena) {
-      return res.status(400).json({ error: "El correo y la contrasena son obligatorios" });
+      return res.status(400).json({ error: "El correo y la contraseña son obligatorios" });
     }
 
     const usuario = await consultarUna(
@@ -54,18 +55,18 @@ router.post("/login", async function (req, res, next) {
     // Se responde el mismo mensaje exista o no el correo, para no
     // revelar cuales cuentas estan registradas.
     if (!usuario) {
-      return res.status(401).json({ error: "Correo o contrasena incorrectos" });
+      return res.status(401).json({ error: "Correo o contraseña incorrectos" });
     }
     if (usuario.activo !== 1) {
-      return res.status(401).json({ error: "La cuenta esta desactivada" });
+      return res.status(401).json({ error: "La cuenta está desactivada" });
     }
 
     const coincide = await bcrypt.compare(contrasena, usuario.contrasena_hash);
     if (!coincide) {
-      return res.status(401).json({ error: "Correo o contrasena incorrectos" });
+      return res.status(401).json({ error: "Correo o contraseña incorrectos" });
     }
 
-    // Se invalidan los codigos anteriores de este usuario
+    // Se invalidan los códigos anteriores de este usuario
     await ejecutar("UPDATE codigos_verificacion SET usado = 1 WHERE usuario_id = ?", [usuario.id]);
 
     const codigo = generarCodigo();
@@ -76,11 +77,11 @@ router.post("/login", async function (req, res, next) {
 
     await enviarCodigoVerificacion(usuario.correo, codigo);
 
-    // Todavia NO se entrega el token: falta verificar el codigo.
+    // Todavía NO se entrega el token: falta verificar el código.
     res.json({
       requiereVerificacion: true,
       correo: usuario.correo,
-      mensaje: "Se envio un codigo de verificacion a su correo",
+      mensaje: "Se envió un código de verificación a su correo",
     });
   } catch (error) {
     next(error);
@@ -96,7 +97,7 @@ router.post("/verificar", async function (req, res, next) {
     const codigo = String(req.body.codigo || "").trim();
 
     if (!correo || !codigo) {
-      return res.status(400).json({ error: "El correo y el codigo son obligatorios" });
+      return res.status(400).json({ error: "El correo y el código son obligatorios" });
     }
 
     const usuario = await consultarUna(
@@ -104,7 +105,7 @@ router.post("/verificar", async function (req, res, next) {
       [correo]
     );
     if (!usuario) {
-      return res.status(401).json({ error: "Codigo invalido" });
+      return res.status(401).json({ error: "Código inválido" });
     }
 
     const registro = await consultarUna(
@@ -116,7 +117,7 @@ router.post("/verificar", async function (req, res, next) {
     );
 
     if (!registro) {
-      return res.status(401).json({ error: "No hay un codigo pendiente. Inicie sesion de nuevo" });
+      return res.status(401).json({ error: "No hay un código pendiente. Inicie sesión de nuevo" });
     }
 
     // Vigencia: se compara en la base para no depender del reloj del servidor
@@ -126,23 +127,23 @@ router.post("/verificar", async function (req, res, next) {
     );
     if (vencido && Number(vencido.vencido) === 1) {
       await ejecutar("UPDATE codigos_verificacion SET usado = 1 WHERE id = ?", [registro.id]);
-      return res.status(401).json({ error: "El codigo vencio. Inicie sesion de nuevo" });
+      return res.status(401).json({ error: "El código venció. Inicie sesión de nuevo" });
     }
 
     if (registro.intentos >= MAX_INTENTOS) {
       await ejecutar("UPDATE codigos_verificacion SET usado = 1 WHERE id = ?", [registro.id]);
-      return res.status(401).json({ error: "Demasiados intentos. Inicie sesion de nuevo" });
+      return res.status(401).json({ error: "Demasiados intentos. Inicie sesión de nuevo" });
     }
 
     if (registro.codigo !== codigo) {
       await ejecutar("UPDATE codigos_verificacion SET intentos = intentos + 1 WHERE id = ?", [registro.id]);
       const restantes = MAX_INTENTOS - (registro.intentos + 1);
       return res.status(401).json({
-        error: "Codigo incorrecto. Intentos restantes: " + Math.max(restantes, 0),
+        error: "Código incorrecto. Intentos restantes: " + Math.max(restantes, 0),
       });
     }
 
-    // Codigo correcto: se marca como usado y se entrega el token
+    // Código correcto: se marca como usado y se entrega el token
     await ejecutar("UPDATE codigos_verificacion SET usado = 1 WHERE id = ?", [registro.id]);
 
     res.json({ token: firmarToken(usuario), usuario: datosPublicos(usuario) });
@@ -165,15 +166,15 @@ router.post("/registro", async function (req, res, next) {
       return res.status(400).json({ error: "El nombre debe tener al menos 3 caracteres" });
     }
     if (!correo.includes("@")) {
-      return res.status(400).json({ error: "El correo no es valido" });
+      return res.status(400).json({ error: "El correo no es válido" });
     }
     if (contrasena.length < 8) {
-      return res.status(400).json({ error: "La contrasena debe tener al menos 8 caracteres" });
+      return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres" });
     }
 
     const existente = await consultarUna("SELECT id FROM usuarios WHERE correo = ?", [correo]);
     if (existente) {
-      return res.status(409).json({ error: "Ese correo ya esta registrado" });
+      return res.status(409).json({ error: "Ese correo ya está registrado" });
     }
 
     const hash = await bcrypt.hash(contrasena, 10);
@@ -191,7 +192,7 @@ router.post("/registro", async function (req, res, next) {
 
 // ------------------------------------------------------------
 // GET /api/auth/perfil
-// El frontend lo usa para saber quien esta conectado y con que permisos.
+// El frontend lo usa para saber quién está conectado y con qué permisos.
 // ------------------------------------------------------------
 router.get("/perfil", autenticar, function (req, res) {
   res.json({ usuario: req.usuario });

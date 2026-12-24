@@ -1,5 +1,5 @@
-// Controles de paginacion. Los datos llegan ya paginados del servidor;
-// aqui solo se muestran los botones y se avisa que pagina se pidio.
+// Controles de paginación. Los datos llegan ya paginados del servidor;
+// aquí solo se muestran los botones y se avisa que página se pidió.
 function Paginacion({ paginacion, onCambiar }) {
   if (!paginacion) return null;
 
@@ -13,7 +13,7 @@ function Paginacion({ paginacion, onCambiar }) {
     );
   }
 
-  // Se muestran como maximo 5 numeros alrededor de la pagina actual
+  // Se muestran como máximo 5 numeros alrededor de la página actual
   const numeros = [];
   const desde = Math.max(1, pagina - 2);
   const hasta = Math.min(totalPaginas, pagina + 2);

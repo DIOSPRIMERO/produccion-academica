@@ -1,11 +1,11 @@
-// Pruebas del componente de paginacion.
+// Pruebas del componente de paginación.
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Paginacion from "../src/components/Paginacion";
 
-describe("Paginacion", () => {
-  it("con una sola pagina solo muestra el total", () => {
+describe("Paginación", () => {
+  it("con una sola página solo muestra el total", () => {
     render(
       <Paginacion
         paginacion={{ pagina: 1, totalPaginas: 1, total: 4, porPagina: 10 }}
@@ -27,7 +27,7 @@ describe("Paginacion", () => {
     expect(screen.getByText("Mostrando 11-20 de 47")).toBeInTheDocument();
   });
 
-  it("avisa que pagina se pidio al hacer clic", async () => {
+  it("avisa que página se pidió al hacer clic", async () => {
     const onCambiar = vi.fn();
 
     render(
@@ -41,7 +41,7 @@ describe("Paginacion", () => {
     expect(onCambiar).toHaveBeenCalledWith(3);
   });
 
-  it("desactiva el boton anterior en la primera pagina", () => {
+  it("desactiva el botón anterior en la primera página", () => {
     render(
       <Paginacion
         paginacion={{ pagina: 1, totalPaginas: 5, total: 50, porPagina: 10 }}
@@ -52,7 +52,7 @@ describe("Paginacion", () => {
     expect(screen.getByLabelText("Anterior").closest("li")).toHaveClass("disabled");
   });
 
-  it("desactiva el boton siguiente en la ultima pagina", () => {
+  it("desactiva el botón siguiente en la última página", () => {
     render(
       <Paginacion
         paginacion={{ pagina: 5, totalPaginas: 5, total: 50, porPagina: 10 }}

@@ -1,4 +1,4 @@
-// Rutas de produccion academica: consulta, registro, edicion y borrado.
+// Rutas de producción académica: consulta, registro, edición y borrado.
 const express = require("express");
 const { consultar, consultarUna, ejecutar } = require("../config/database");
 const { autenticar, requierePermiso } = require("../middlewares/auth");
@@ -6,12 +6,12 @@ const { puedeEditar } = require("../permisos");
 
 const router = express.Router();
 
-// Todas las rutas de este archivo exigen sesion.
+// Todas las rutas de este archivo exigen sesión.
 router.use(autenticar);
 
 // Campos por los que se puede ordenar.
 // Es una lista fija: el nombre de columna no se puede parametrizar en
-// un ORDER BY, asi que si se aceptara el valor del usuario tal cual
+// un ORDER BY, así que si se aceptara el valor del usuario tal cual
 // se abriria la puerta a inyeccion SQL.
 const ORDENES = {
   anio: "p.anio",
@@ -21,22 +21,22 @@ const ORDENES = {
 
 // ------------------------------------------------------------
 // Arma el WHERE de la consulta a partir de los filtros recibidos.
-// Devuelve el texto y los parametros, siempre con marcadores ?
+// Devuelve el texto y los parámetros, siempre con marcadores ?
 // para que las consultas queden parametrizadas.
 // ------------------------------------------------------------
 function armarFiltros(query) {
   const condiciones = [];
   const parametros = [];
 
-  // Busqueda de texto sobre titulo, resumen y palabras clave.
-  // La consigna permite busqueda parcial como minimo, asi que se usa LIKE.
+  // Búsqueda de texto sobre título, resumen y palabras clave.
+  // Búsqueda parcial con LIKE.
   if (query.busqueda) {
     condiciones.push("(p.titulo LIKE ? OR p.resumen LIKE ? OR p.palabras_clave LIKE ?)");
     const patron = "%" + query.busqueda + "%";
     parametros.push(patron, patron, patron);
   }
 
-  // Busqueda por autor: los autores estan en otra tabla, asi que se
+  // Búsqueda por autor: los autores estan en otra tabla, así que se
   // consulta con EXISTS para no duplicar filas.
   if (query.autor) {
     condiciones.push(
@@ -50,7 +50,7 @@ function armarFiltros(query) {
     parametros.push("%" + query.palabraClave + "%");
   }
 
-  // Busqueda por tecnologia (tabla N a N)
+  // Búsqueda por tecnología (tabla N a N)
   if (query.tecnologia) {
     condiciones.push(
       "EXISTS (SELECT 1 FROM produccion_tecnologia t WHERE t.produccion_id = p.id AND t.tecnologia_id = ?)"
@@ -58,7 +58,7 @@ function armarFiltros(query) {
     parametros.push(Number(query.tecnologia));
   }
 
-  // Filtros por catalogo
+  // Filtros por catálogo
   const filtros = [
     ["tipo", "p.tipo_id"],
     ["categoria", "p.categoria_id"],
@@ -85,7 +85,7 @@ function armarFiltros(query) {
   return { where: where, parametros: parametros };
 }
 
-// Consulta base con los nombres de los catalogos ya resueltos.
+// Consulta base con los nombres de los catálogos ya resueltos.
 const SELECT_BASE = `
   SELECT p.id, p.titulo, p.resumen, p.palabras_clave, p.anio, p.estado, p.doi, p.creado_en,
          p.tipo_id, tp.nombre AS tipo,
@@ -107,7 +107,7 @@ const SELECT_BASE = `
     LEFT JOIN documentos d ON d.produccion_id = p.id
 `;
 
-// Agrega autores y tecnologias a una lista de producciones.
+// Agrega autores y tecnologías a una lista de producciones.
 // Se hace en dos consultas para toda la lista, no una por registro.
 async function agregarAutoresYTecnologias(producciones) {
   if (producciones.length === 0) return;
@@ -141,7 +141,7 @@ async function agregarAutoresYTecnologias(producciones) {
 
 // ------------------------------------------------------------
 // GET /api/producciones
-// Busqueda, filtros, ordenamiento y paginacion, todo en el servidor.
+// Búsqueda, filtros, ordenamiento y paginación, todo en el servidor.
 // ------------------------------------------------------------
 router.get("/", requierePermiso("produccion.consultar"), async function (req, res, next) {
   try {
@@ -154,7 +154,7 @@ router.get("/", requierePermiso("produccion.consultar"), async function (req, re
 
     const { where, parametros } = armarFiltros(req.query);
 
-    // Total de coincidencias, para calcular las paginas
+    // Total de coincidencias, para calcular las páginas
     const fila = await consultarUna(
       "SELECT COUNT(*) AS total FROM producciones p " + where,
       parametros
@@ -183,7 +183,7 @@ router.get("/", requierePermiso("produccion.consultar"), async function (req, re
 });
 
 // ------------------------------------------------------------
-// GET /api/producciones/anios  -> para llenar el filtro de anio
+// GET /api/producciones/anios  -> para llenar el filtro de año
 // ------------------------------------------------------------
 router.get("/anios", requierePermiso("produccion.consultar"), async function (req, res, next) {
   try {
@@ -202,7 +202,7 @@ router.get("/:id", requierePermiso("produccion.consultar"), async function (req,
     const filas = await consultar(SELECT_BASE + " WHERE p.id = ?", [Number(req.params.id)]);
 
     if (filas.length === 0) {
-      return res.status(404).json({ error: "Produccion no encontrada" });
+      return res.status(404).json({ error: "Producción no encontrada" });
     }
 
     await agregarAutoresYTecnologias(filas);
@@ -214,23 +214,23 @@ router.get("/:id", requierePermiso("produccion.consultar"), async function (req,
 
 // ------------------------------------------------------------
 // Valida los datos que llegan del formulario.
-// Devuelve un arreglo de mensajes; vacio significa que todo esta bien.
+// Devuelve un arreglo de mensajes; vacío significa que todo esta bien.
 // ------------------------------------------------------------
 function validarProduccion(cuerpo) {
   const errores = [];
 
   if (!cuerpo.titulo || String(cuerpo.titulo).trim().length < 5) {
-    errores.push("El titulo debe tener al menos 5 caracteres");
+    errores.push("El título debe tener al menos 5 caracteres");
   }
 
   const anio = Number(cuerpo.anio);
   const anioMaximo = new Date().getFullYear() + 1;
   if (!anio || anio < 1950 || anio > anioMaximo) {
-    errores.push("El anio debe estar entre 1950 y " + anioMaximo);
+    errores.push("El año debe estar entre 1950 y " + anioMaximo);
   }
 
   if (!cuerpo.tipoId) {
-    errores.push("Debe seleccionar el tipo de produccion");
+    errores.push("Debe seleccionar el tipo de producción");
   }
 
   const autores = Array.isArray(cuerpo.autores) ? cuerpo.autores : [];
@@ -242,13 +242,13 @@ function validarProduccion(cuerpo) {
   }
 
   if (cuerpo.estado && !["borrador", "revision", "publicado"].includes(cuerpo.estado)) {
-    errores.push("El estado no es valido");
+    errores.push("El estado no es válido");
   }
 
   return errores;
 }
 
-// Guarda los autores de una produccion (borra los anteriores).
+// Guarda los autores de una producción (borra los anteriores).
 async function guardarAutores(produccionId, autores) {
   await ejecutar("DELETE FROM produccion_autor WHERE produccion_id = ?", [produccionId]);
 
@@ -264,7 +264,7 @@ async function guardarAutores(produccionId, autores) {
   }
 }
 
-// Guarda las tecnologias de una produccion (borra las anteriores).
+// Guarda las tecnologías de una producción (borra las anteriores).
 async function guardarTecnologias(produccionId, ids) {
   await ejecutar("DELETE FROM produccion_tecnologia WHERE produccion_id = ?", [produccionId]);
 
@@ -329,7 +329,7 @@ router.post("/", requierePermiso("produccion.crear"), async function (req, res, 
 
 // ------------------------------------------------------------
 // PUT /api/producciones/:id
-// Ademas del permiso, se revisa quien registro la produccion:
+// Además del permiso, se revisa quien registro la producción:
 // quien solo tiene "editar.propia" no puede tocar la de otro.
 // ------------------------------------------------------------
 router.put("/:id", async function (req, res, next) {
@@ -338,7 +338,7 @@ router.put("/:id", async function (req, res, next) {
 
     const actual = await consultarUna("SELECT usuario_id FROM producciones WHERE id = ?", [id]);
     if (!actual) {
-      return res.status(404).json({ error: "Produccion no encontrada" });
+      return res.status(404).json({ error: "Producción no encontrada" });
     }
 
     if (!puedeEditar(req.usuario, actual.usuario_id)) {
@@ -396,7 +396,7 @@ router.delete("/:id", requierePermiso("produccion.eliminar"), async function (re
     ]);
 
     if (resultado.affectedRows === 0) {
-      return res.status(404).json({ error: "Produccion no encontrada" });
+      return res.status(404).json({ error: "Producción no encontrada" });
     }
 
     res.status(204).send();

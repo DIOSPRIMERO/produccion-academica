@@ -1,4 +1,4 @@
-// Protege las rutas que necesitan sesion y, si se indica, un permiso.
+// Protege las rutas que necesitan sesión y, si se indica, un permiso.
 import { Navigate } from "react-router-dom";
 import { useSesion } from "../SesionContexto";
 import { puede } from "../permisos";
@@ -8,15 +8,15 @@ function RutaPrivada({ children, permiso }) {
   const { usuario, cargando } = useSesion();
 
   if (cargando) {
-    return <Cargando mensaje="Verificando sesion..." />;
+    return <Cargando mensaje="Verificando sesión..." />;
   }
 
-  // Sin sesion se manda al login
+  // Sin sesión se manda al login
   if (!usuario) {
     return <Navigate to="/login" replace />;
   }
 
-  // Con sesion pero sin el permiso necesario
+  // Con sesión pero sin el permiso necesario
   if (permiso && !puede(usuario, permiso)) {
     return (
       <div className="container py-5">

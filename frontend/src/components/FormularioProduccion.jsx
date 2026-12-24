@@ -1,4 +1,4 @@
-// Formulario para registrar y modificar produccion academica.
+// Formulario para registrar y modificar producción académica.
 import { useEffect, useState } from "react";
 import { apiDocumentos, apiProducciones } from "../api/api";
 import Modal from "./Modal";
@@ -31,7 +31,7 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
 
   const esEdicion = Boolean(produccion);
 
-  // Al abrir el modal se cargan los datos de la produccion a editar,
+  // Al abrir el modal se cargan los datos de la producción a editar,
   // o se limpia el formulario si es un registro nuevo.
   useEffect(() => {
     if (!abierto) return;
@@ -77,7 +77,7 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
     setAutores(autores.filter((_, i) => i !== indice));
   }
 
-  // Marca o desmarca una tecnologia
+  // Marca o desmarca una tecnología
   function alternarTecnologia(id) {
     if (tecnologias.includes(id)) {
       setTecnologias(tecnologias.filter((t) => t !== id));
@@ -87,18 +87,18 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
   }
 
   // Revisa los datos antes de enviarlos. El backend valida de nuevo,
-  // pero avisar aqui es mas rapido para el usuario.
+  // pero avisar aquí es más rapido para el usuario.
   function validar() {
     if (datos.titulo.trim().length < 5) {
-      return "El titulo debe tener al menos 5 caracteres";
+      return "El título debe tener al menos 5 caracteres";
     }
     if (!datos.tipoId) {
-      return "Seleccione el tipo de produccion";
+      return "Seleccione el tipo de producción";
     }
 
     const anioMaximo = new Date().getFullYear() + 1;
     if (datos.anio < 1950 || datos.anio > anioMaximo) {
-      return "El anio debe estar entre 1950 y " + anioMaximo;
+      return "El año debe estar entre 1950 y " + anioMaximo;
     }
 
     const validos = autores.filter((a) => a.trim().length >= 3);
@@ -106,13 +106,13 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
       return "Registre al menos un autor";
     }
 
-    // Validacion del PDF antes de subirlo
+    // Validación del PDF antes de subirlo
     if (archivo) {
       if (archivo.type !== "application/pdf") {
         return "El documento debe ser un archivo PDF";
       }
       if (archivo.size > 10 * 1024 * 1024) {
-        return "El documento no puede pesar mas de 10 MB";
+        return "El documento no puede pesar más de 10 MB";
       }
     }
 
@@ -141,7 +141,7 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
         ? await apiProducciones.actualizar(produccion.id, cuerpo)
         : await apiProducciones.crear(cuerpo);
 
-      // El PDF se sube despues, cuando ya existe el id de la produccion
+      // El PDF se sube después, cuando ya existe el id de la producción
       if (archivo) {
         await apiDocumentos.subir(guardada.id, archivo);
       }
@@ -155,20 +155,20 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
     }
   }
 
-  // Los select de clasificacion. Se arman de una lista para no
+  // Los select de clasificación. Se arman de una lista para no
   // repetir el mismo bloque seis veces.
   const selects = [
-    { campo: "tipoId", etiqueta: "Tipo de produccion", opciones: "tipos-produccion", requerido: true },
-    { campo: "categoriaId", etiqueta: "Categoria", opciones: "categorias" },
-    { campo: "areaId", etiqueta: "Area de conocimiento", opciones: "areas" },
-    { campo: "tipoInvestigacionId", etiqueta: "Tipo de investigacion", opciones: "tipos-investigacion" },
+    { campo: "tipoId", etiqueta: "Tipo de producción", opciones: "tipos-produccion", requerido: true },
+    { campo: "categoriaId", etiqueta: "Categoría", opciones: "categorias" },
+    { campo: "areaId", etiqueta: "Área de conocimiento", opciones: "areas" },
+    { campo: "tipoInvestigacionId", etiqueta: "Tipo de investigación", opciones: "tipos-investigacion" },
     { campo: "carreraId", etiqueta: "Carrera", opciones: "carreras" },
-    { campo: "lineaId", etiqueta: "Linea de investigacion", opciones: "lineas" },
+    { campo: "lineaId", etiqueta: "Línea de investigación", opciones: "lineas" },
   ];
 
   return (
     <Modal
-      titulo={esEdicion ? "Modificar produccion" : "Registrar produccion"}
+      titulo={esEdicion ? "Modificar producción" : "Registrar producción"}
       abierto={abierto}
       onCerrar={onCerrar}
       tamano="xl"
@@ -189,7 +189,7 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
       <div className="row g-3">
         <div className="col-12">
           <label htmlFor="titulo" className="form-label">
-            Titulo <span className="text-danger">*</span>
+            Título <span className="text-danger">*</span>
           </label>
           <input
             id="titulo"
@@ -226,7 +226,7 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
 
         <div className="col-6 col-md-3">
           <label htmlFor="anio" className="form-label">
-            Anio <span className="text-danger">*</span>
+            Año <span className="text-danger">*</span>
           </label>
           <input
             id="anio"
@@ -246,7 +246,7 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
             onChange={(e) => cambiar("estado", e.target.value)}
           >
             <option value="borrador">Borrador</option>
-            <option value="revision">En revision</option>
+            <option value="revision">En revisión</option>
             <option value="publicado">Publicado</option>
           </select>
         </div>
@@ -324,10 +324,10 @@ function FormularioProduccion({ abierto, produccion, catalogos, onCerrar, onGuar
           ))}
         </div>
 
-        {/* Tecnologias */}
+        {/* Tecnologías */}
         <div className="col-12">
           <hr />
-          <label className="form-label">Tecnologias utilizadas</label>
+          <label className="form-label">Tecnologías utilizadas</label>
           <div className="d-flex flex-wrap gap-3">
             {catalogos &&
               catalogos.tecnologias.map((t) => (

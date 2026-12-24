@@ -1,4 +1,4 @@
-// Rutas de la aplicacion. Cada ruta privada indica el permiso que
+// Rutas de la aplicación. Cada ruta privada indica el permiso que
 // necesita; el backend revisa lo mismo por su cuenta.
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useSesion } from "./SesionContexto";
@@ -17,7 +17,7 @@ import Importar from "./pages/Importar";
 function App() {
   const { usuario } = useSesion();
 
-  // El estudiante no tiene dashboard, asi que su inicio es el listado
+  // El estudiante no tiene dashboard, así que su inicio es el listado
   const inicio = puede(usuario, "dashboard.ver")
     ? <Dashboard />
     : <Navigate to="/producciones" replace />;
@@ -85,7 +85,7 @@ function App() {
                   path="*"
                   element={
                     <div className="container py-5 text-center">
-                      <h1 className="h4">Pagina no encontrada</h1>
+                      <h1 className="h4">Página no encontrada</h1>
                       <a className="btn btn-primary mt-3" href="/">Volver al inicio</a>
                     </div>
                   }
