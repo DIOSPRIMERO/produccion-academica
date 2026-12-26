@@ -135,6 +135,33 @@ describe("Autenticación", () => {
     expect(JSON.stringify(r.body)).not.toContain("hash");
   });
 
+  it("el registro tampoco entrega el token sin el código", async () => {
+    const correo = "nueva" + Date.now() + "@example.com";
+    const respuesta = await request(app)
+      .post("/api/auth/registro")
+      .send({ nombre: "Persona Nueva", correo, contrasena: CLAVE });
+
+    expect(respuesta.status).toBe(201);
+    expect(respuesta.body.token).toBeUndefined();
+
+    const cuenta = await consultarUna("SELECT id FROM usuarios WHERE correo = ?", [correo]);
+    await pool.query("DELETE FROM codigos_verificacion WHERE usuario_id = ?", [cuenta.id]);
+    await pool.query("DELETE FROM usuarios WHERE id = ?", [cuenta.id]);
+  });
+
+  it("los intentos de código no pasan de 3 aunque lleguen juntos", async () => {
+    const correo = "coordinador@example.com";
+    await request(app).post("/api/auth/login").send({ correo, contrasena: CLAVE });
+
+    const intentos = Array.from({ length: 8 }, () =>
+      request(app).post("/api/auth/verificar").send({ correo, codigo: "abc" })
+    );
+    const respuestas = await Promise.all(intentos);
+    const revisados = respuestas.filter((r) => r.body.error.startsWith("Código incorrecto"));
+
+    expect(revisados.length).toBeLessThanOrEqual(3);
+  });
+
   it("el perfil devuelve el usuario conectado", async () => {
     const r = await request(app).get("/api/auth/perfil").set(como("docente"));
 
@@ -516,6 +543,59 @@ describe("Gestión documental", () => {
     expect(r.status).toBe(404);
 
     await request(app).delete("/api/producciones/" + creada.body.id).set(como("admin"));
+  });
+});
+
+describe("Borradores", () => {
+  it("solo los ve su dueño o quien puede editar cualquiera", async () => {
+    const creada = await request(app)
+      .post("/api/producciones")
+      .set(como("docente"))
+      .send(nuevaProduccion({ estado: "borrador" }));
+    const ruta = "/api/producciones/" + creada.body.id;
+
+    expect((await request(app).get(ruta).set(como("estudiante"))).status).toBe(404);
+    expect((await request(app).get(ruta).set(como("docente"))).status).toBe(200);
+    expect((await request(app).get(ruta).set(como("coordinador"))).status).toBe(200);
+
+    const lista = await request(app).get("/api/producciones?estado=borrador&porPagina=50").set(como("estudiante"));
+    expect(lista.body.datos.some((p) => p.id === creada.body.id)).toBe(false);
+
+    await request(app).delete(ruta).set(como("admin"));
+  });
+});
+
+describe("Datos inválidos", () => {
+  it("si falla una parte no se guarda nada", async () => {
+    const titulo = "Producción incompleta " + Date.now();
+    const respuesta = await request(app)
+      .post("/api/producciones")
+      .set(como("docente"))
+      .send(nuevaProduccion({ titulo, tecnologiasIds: [999999] }));
+
+    expect(respuesta.status).toBe(400);
+    expect(await consultarUna("SELECT id FROM producciones WHERE titulo = ?", [titulo])).toBeNull();
+  });
+
+  it("rechaza un archivo que solo dice ser PDF", async () => {
+    const creada = await request(app).post("/api/producciones").set(como("docente")).send(nuevaProduccion());
+    const respuesta = await request(app)
+      .post("/api/documentos/" + creada.body.id)
+      .set(como("docente"))
+      .attach("documento", Buffer.from("no es un pdf"), { filename: "falso.pdf", contentType: "application/pdf" });
+
+    expect(respuesta.status).toBe(400);
+    await request(app).delete("/api/producciones/" + creada.body.id).set(como("admin"));
+  });
+
+  it("un administrador no puede quitarse su propio rol", async () => {
+    const admin = await consultarUna("SELECT id, nombre, correo FROM usuarios WHERE rol = 'admin' LIMIT 1");
+    const respuesta = await request(app)
+      .put("/api/usuarios/" + admin.id)
+      .set(como("admin"))
+      .send({ nombre: admin.nombre, correo: admin.correo, rol: "estudiante" });
+
+    expect(respuesta.status).toBe(400);
   });
 });
 

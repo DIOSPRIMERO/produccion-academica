@@ -119,6 +119,9 @@ if (tienePermiso(usuario.rol, "produccion.editar.cualquiera")) return true;
 return tienePermiso(usuario.rol, "produccion.editar.propia") && usuario.id === duenoId;
 ```
 
+Los **borradores** siguen la misma regla: `puedeVer()` los muestra solo a quien los
+registró o a quien puede editar cualquiera. Para los demás, el API responde `404`.
+
 **En el frontend** (`frontend/src/permisos.js`) se usan los mismos permisos para
 ocultar menús y botones.
 
@@ -129,6 +132,13 @@ ocultar menús y botones.
 La pantalla **Usuarios → Matriz de permisos** muestra esta tabla leyéndola del
 backend, así que refleja lo que el servidor realmente aplica.
 
+### Protección del ingreso
+
+- El token solo se entrega después del código de verificación, también en las cuentas nuevas.
+- Cada código permite 3 intentos. El conteo se hace en un solo `UPDATE`, así que se cumple aunque lleguen varias peticiones a la vez.
+- Después de 20 respuestas fallidas desde un mismo origen, el API pide esperar 15 minutos.
+- El mensaje y el tiempo de respuesta son los mismos exista o no el correo.
+
 ### Comprobado con pruebas
 
 | Caso | Resultado esperado |
@@ -138,6 +148,7 @@ backend, así que refleja lo que el servidor realmente aplica.
 | Estudiante elimina una producción | `403` |
 | Docente edita producción ajena | `403` |
 | Docente edita su propia producción | `200` |
+| Estudiante abre un borrador ajeno | `404` |
 | Docente administra catálogos | `403` |
 | Coordinador administra catálogos | `200` |
 | Coordinador entra a usuarios | `403` |

@@ -45,13 +45,11 @@ function Login() {
 
     try {
       if (modo === "registro") {
-        // El registro no usa 2FA: entra directo
-        const respuesta = await apiAuth.registro(nombre, correo, contrasena);
-        iniciarSesion(respuesta.token, respuesta.usuario);
-        return;
+        await apiAuth.registro(nombre, correo, contrasena);
+      } else {
+        await apiAuth.login(correo, contrasena);
       }
 
-      await apiAuth.login(correo, contrasena);
       setPaso("codigo");
       setAviso("Le enviamos un código de 6 dígitos a " + correo);
     } catch (e) {
@@ -77,6 +75,7 @@ function Login() {
 
   function volverAlInicio() {
     setPaso("clave");
+    setModo("login");
     setCodigo("");
     setError("");
     setAviso("");

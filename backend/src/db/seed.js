@@ -55,8 +55,11 @@ const AUTORES = [
 // Ejecuta el script schema.sql
 async function crearTablas() {
   const ruta = path.join(__dirname, "schema.sql");
-  const sql = fs.readFileSync(ruta, "utf8");
-  await pool.query(sql);
+  const sql = fs.readFileSync(ruta, "utf8").replace(/^\s*--.*$/gm, "");
+
+  for (const sentencia of sql.split(";")) {
+    if (sentencia.trim()) await ejecutar(sentencia);
+  }
 }
 
 async function cargarUsuarios() {

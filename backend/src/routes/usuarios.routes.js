@@ -118,6 +118,14 @@ router.put("/:id", async function (req, res, next) {
     }
 
     const activo = req.body.activo === false || req.body.activo === 0 ? 0 : 1;
+    const contrasena = String(req.body.contrasena || "");
+
+    if (contrasena && contrasena.length < 8) {
+      return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres" });
+    }
+    if (id === req.usuario.id && (rol !== req.usuario.rol || activo === 0)) {
+      return res.status(400).json({ error: "No puede cambiar su propio rol ni desactivar su cuenta" });
+    }
 
     await ejecutar(
       "UPDATE usuarios SET nombre = ?, correo = ?, rol = ?, activo = ? WHERE id = ?",
@@ -125,11 +133,8 @@ router.put("/:id", async function (req, res, next) {
     );
 
     // La contraseña solo se cambia si viene en la petición
-    if (req.body.contrasena) {
-      if (String(req.body.contrasena).length < 8) {
-        return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres" });
-      }
-      const hash = await bcrypt.hash(String(req.body.contrasena), 10);
+    if (contrasena) {
+      const hash = await bcrypt.hash(contrasena, 10);
       await ejecutar("UPDATE usuarios SET contrasena_hash = ? WHERE id = ?", [hash, id]);
     }
 

@@ -3,16 +3,21 @@
 // varias peticiones a la vez.
 const mysql = require("mysql2/promise");
 
+const host = process.env.DB_HOST || "localhost";
+
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
+  host: host,
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_DATABASE || "produccion_academica",
   waitForConnections: true,
   connectionLimit: 10,
-  multipleStatements: true, // necesario para ejecutar schema.sql completo
   dateStrings: true,
+  // un objeto que venga en la petición se trata como texto, nunca como SQL
+  stringifyObjects: true,
+  // MySQL 8 pide su llave pública en la primera conexión; solo se acepta en la propia máquina
+  allowPublicKeyRetrieval: ["localhost", "127.0.0.1"].includes(host),
 });
 
 // Devuelve directamente el arreglo de filas, para no repetir
@@ -34,6 +39,26 @@ async function ejecutar(sql, parametros = []) {
   return resultado;
 }
 
+// Ejecuta varias consultas como una sola: o se guardan todas o ninguna.
+// El trabajo recibe una función igual a "ejecutar", pero dentro de la transacción.
+async function enTransaccion(trabajo) {
+  const conexion = await pool.getConnection();
+  try {
+    await conexion.beginTransaction();
+    const resultado = await trabajo(async function (sql, parametros = []) {
+      const [respuesta] = await conexion.query(sql, parametros);
+      return respuesta;
+    });
+    await conexion.commit();
+    return resultado;
+  } catch (error) {
+    await conexion.rollback();
+    throw error;
+  } finally {
+    conexion.release();
+  }
+}
+
 // Comprueba que la base responda antes de que el servidor escuche.
 async function probarConexion() {
   const conexion = await pool.getConnection();
@@ -41,4 +66,4 @@ async function probarConexion() {
   conexion.release();
 }
 
-module.exports = { pool, consultar, consultarUna, ejecutar, probarConexion };
+module.exports = { pool, consultar, consultarUna, ejecutar, enTransaccion, probarConexion };

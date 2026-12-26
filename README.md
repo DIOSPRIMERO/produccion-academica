@@ -14,8 +14,8 @@ Repositorio web para registrar, consultar y administrar la producción académic
 
 - **Producciones:** registro con varios autores y tecnologías, clasificación por siete catálogos y un PDF adjunto con vista previa.
 - **Consulta:** búsqueda por título, resumen, palabras clave, autor o tecnología, con filtros combinables, orden y paginación en el servidor.
-- **Roles:** administrador, coordinador, docente y estudiante, cada uno con sus permisos. Un docente o estudiante solo edita lo suyo.
-- **Inicio de sesión en dos pasos:** contraseña y un código de 6 dígitos que vence a los 10 minutos y permite 3 intentos.
+- **Roles:** administrador, coordinador, docente y estudiante, cada uno con sus permisos. Un docente o estudiante solo edita lo suyo, y los borradores ajenos no los ve.
+- **Inicio de sesión en dos pasos:** contraseña y un código de 6 dígitos que vence a los 10 minutos y permite 3 intentos. Las cuentas nuevas también entran con el código.
 - **Importación desde OpenAlex:** busca publicaciones y las agrega en estado "En revisión".
 - **Panel:** indicadores por año, carrera, área, línea de investigación y tecnología.
 
@@ -33,7 +33,7 @@ El modelo de datos, la matriz de permisos y las decisiones están en [docs/arqui
 
 ## Cómo correrlo
 
-Requisitos: Node.js 20 o superior y Docker.
+Requisitos: Node.js 22.12 o superior y Docker.
 
 ```bash
 docker compose up -d          # MySQL en el puerto 3306
@@ -67,7 +67,7 @@ El código del segundo paso sale en la terminal del backend. Para recibirlo por 
 ## Pruebas
 
 ```bash
-cd backend && npm test        # 55 pruebas; necesita MySQL con los datos cargados
+cd backend && npm test        # 63 pruebas; necesita MySQL con los datos cargados
 cd frontend && npm test       # 12 pruebas
 ```
 

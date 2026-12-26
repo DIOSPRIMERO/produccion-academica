@@ -1,8 +1,9 @@
 // Rutas de producción académica: consulta, registro, edición y borrado.
 const express = require("express");
-const { consultar, consultarUna, ejecutar } = require("../config/database");
+const { consultar, consultarUna, ejecutar, enTransaccion } = require("../config/database");
 const { autenticar, requierePermiso } = require("../middlewares/auth");
-const { puedeEditar } = require("../permisos");
+const { borrarArchivo } = require("../middlewares/subida");
+const { puedeEditar, puedeVer, tienePermiso } = require("../permisos");
 
 const router = express.Router();
 
@@ -24,9 +25,15 @@ const ORDENES = {
 // Devuelve el texto y los parámetros, siempre con marcadores ?
 // para que las consultas queden parametrizadas.
 // ------------------------------------------------------------
-function armarFiltros(query) {
+function armarFiltros(query, usuario) {
   const condiciones = [];
   const parametros = [];
+
+  // Los borradores ajenos no salen en el listado (misma regla que puedeVer)
+  if (!tienePermiso(usuario.rol, "produccion.editar.cualquiera")) {
+    condiciones.push("(p.estado <> 'borrador' OR p.usuario_id = ?)");
+    parametros.push(usuario.id);
+  }
 
   // Búsqueda de texto sobre título, resumen y palabras clave.
   // Búsqueda parcial con LIKE.
@@ -152,7 +159,7 @@ router.get("/", requierePermiso("produccion.consultar"), async function (req, re
     const orden = ORDENES[req.query.ordenarPor] || "p.creado_en";
     const direccion = req.query.direccion === "asc" ? "ASC" : "DESC";
 
-    const { where, parametros } = armarFiltros(req.query);
+    const { where, parametros } = armarFiltros(req.query, req.usuario);
 
     // Total de coincidencias, para calcular las páginas
     const fila = await consultarUna(
@@ -201,7 +208,7 @@ router.get("/:id", requierePermiso("produccion.consultar"), async function (req,
   try {
     const filas = await consultar(SELECT_BASE + " WHERE p.id = ?", [Number(req.params.id)]);
 
-    if (filas.length === 0) {
+    if (filas.length === 0 || !puedeVer(req.usuario, filas[0])) {
       return res.status(404).json({ error: "Producción no encontrada" });
     }
 
@@ -249,7 +256,8 @@ function validarProduccion(cuerpo) {
 }
 
 // Guarda los autores de una producción (borra los anteriores).
-async function guardarAutores(produccionId, autores) {
+// "ejecutar" es el de la transacción en curso.
+async function guardarAutores(ejecutar, produccionId, autores) {
   await ejecutar("DELETE FROM produccion_autor WHERE produccion_id = ?", [produccionId]);
 
   const limpios = (autores || []).filter(function (a) {
@@ -265,7 +273,7 @@ async function guardarAutores(produccionId, autores) {
 }
 
 // Guarda las tecnologías de una producción (borra las anteriores).
-async function guardarTecnologias(produccionId, ids) {
+async function guardarTecnologias(ejecutar, produccionId, ids) {
   await ejecutar("DELETE FROM produccion_tecnologia WHERE produccion_id = ?", [produccionId]);
 
   const unicos = [...new Set((ids || []).map(Number).filter(Boolean))];
@@ -293,32 +301,35 @@ router.post("/", requierePermiso("produccion.crear"), async function (req, res, 
       return res.status(400).json({ error: errores[0], errores: errores });
     }
 
-    const resultado = await ejecutar(
-      `INSERT INTO producciones
-        (titulo, resumen, palabras_clave, anio, estado, doi,
-         tipo_id, categoria_id, area_id, tipo_investigacion_id, carrera_id, linea_id, usuario_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        String(req.body.titulo).trim(),
-        oNull(req.body.resumen),
-        oNull(req.body.palabrasClave),
-        Number(req.body.anio),
-        req.body.estado || "borrador",
-        oNull(req.body.doi),
-        Number(req.body.tipoId),
-        oNull(req.body.categoriaId),
-        oNull(req.body.areaId),
-        oNull(req.body.tipoInvestigacionId),
-        oNull(req.body.carreraId),
-        oNull(req.body.lineaId),
-        req.usuario.id,
-      ]
-    );
+    const id = await enTransaccion(async function (ejecutar) {
+      const resultado = await ejecutar(
+        `INSERT INTO producciones
+          (titulo, resumen, palabras_clave, anio, estado, doi,
+           tipo_id, categoria_id, area_id, tipo_investigacion_id, carrera_id, linea_id, usuario_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          String(req.body.titulo).trim(),
+          oNull(req.body.resumen),
+          oNull(req.body.palabrasClave),
+          Number(req.body.anio),
+          req.body.estado || "borrador",
+          oNull(req.body.doi),
+          Number(req.body.tipoId),
+          oNull(req.body.categoriaId),
+          oNull(req.body.areaId),
+          oNull(req.body.tipoInvestigacionId),
+          oNull(req.body.carreraId),
+          oNull(req.body.lineaId),
+          req.usuario.id,
+        ]
+      );
 
-    await guardarAutores(resultado.insertId, req.body.autores);
-    await guardarTecnologias(resultado.insertId, req.body.tecnologiasIds);
+      await guardarAutores(ejecutar, resultado.insertId, req.body.autores);
+      await guardarTecnologias(ejecutar, resultado.insertId, req.body.tecnologiasIds);
+      return resultado.insertId;
+    });
 
-    const filas = await consultar(SELECT_BASE + " WHERE p.id = ?", [resultado.insertId]);
+    const filas = await consultar(SELECT_BASE + " WHERE p.id = ?", [id]);
     await agregarAutoresYTecnologias(filas);
 
     res.status(201).json(filas[0]);
@@ -342,7 +353,7 @@ router.put("/:id", async function (req, res, next) {
     }
 
     if (!puedeEditar(req.usuario, actual.usuario_id)) {
-      return res.status(403).json({ error: "Solo puede editar las producciones que registro" });
+      return res.status(403).json({ error: "Solo puede editar las producciones que registró" });
     }
 
     const errores = validarProduccion(req.body);
@@ -350,31 +361,33 @@ router.put("/:id", async function (req, res, next) {
       return res.status(400).json({ error: errores[0], errores: errores });
     }
 
-    await ejecutar(
-      `UPDATE producciones SET
-         titulo = ?, resumen = ?, palabras_clave = ?, anio = ?, estado = ?, doi = ?,
-         tipo_id = ?, categoria_id = ?, area_id = ?, tipo_investigacion_id = ?,
-         carrera_id = ?, linea_id = ?
-       WHERE id = ?`,
-      [
-        String(req.body.titulo).trim(),
-        oNull(req.body.resumen),
-        oNull(req.body.palabrasClave),
-        Number(req.body.anio),
-        req.body.estado || "borrador",
-        oNull(req.body.doi),
-        Number(req.body.tipoId),
-        oNull(req.body.categoriaId),
-        oNull(req.body.areaId),
-        oNull(req.body.tipoInvestigacionId),
-        oNull(req.body.carreraId),
-        oNull(req.body.lineaId),
-        id,
-      ]
-    );
+    await enTransaccion(async function (ejecutar) {
+      await ejecutar(
+        `UPDATE producciones SET
+           titulo = ?, resumen = ?, palabras_clave = ?, anio = ?, estado = ?, doi = ?,
+           tipo_id = ?, categoria_id = ?, area_id = ?, tipo_investigacion_id = ?,
+           carrera_id = ?, linea_id = ?
+         WHERE id = ?`,
+        [
+          String(req.body.titulo).trim(),
+          oNull(req.body.resumen),
+          oNull(req.body.palabrasClave),
+          Number(req.body.anio),
+          req.body.estado || "borrador",
+          oNull(req.body.doi),
+          Number(req.body.tipoId),
+          oNull(req.body.categoriaId),
+          oNull(req.body.areaId),
+          oNull(req.body.tipoInvestigacionId),
+          oNull(req.body.carreraId),
+          oNull(req.body.lineaId),
+          id,
+        ]
+      );
 
-    await guardarAutores(id, req.body.autores);
-    await guardarTecnologias(id, req.body.tecnologiasIds);
+      await guardarAutores(ejecutar, id, req.body.autores);
+      await guardarTecnologias(ejecutar, id, req.body.tecnologiasIds);
+    });
 
     const filas = await consultar(SELECT_BASE + " WHERE p.id = ?", [id]);
     await agregarAutoresYTecnologias(filas);
@@ -391,13 +404,19 @@ router.put("/:id", async function (req, res, next) {
 // ------------------------------------------------------------
 router.delete("/:id", requierePermiso("produccion.eliminar"), async function (req, res, next) {
   try {
-    const resultado = await ejecutar("DELETE FROM producciones WHERE id = ?", [
-      Number(req.params.id),
-    ]);
+    const id = Number(req.params.id);
+    const documento = await consultarUna(
+      "SELECT nombre_guardado FROM documentos WHERE produccion_id = ?",
+      [id]
+    );
 
+    const resultado = await ejecutar("DELETE FROM producciones WHERE id = ?", [id]);
     if (resultado.affectedRows === 0) {
       return res.status(404).json({ error: "Producción no encontrada" });
     }
+
+    // La base borra la ficha del documento; el archivo hay que quitarlo aparte
+    if (documento) borrarArchivo(documento.nombre_guardado);
 
     res.status(204).send();
   } catch (error) {

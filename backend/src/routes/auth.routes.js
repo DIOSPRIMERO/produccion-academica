@@ -24,6 +24,23 @@ function generarCodigo() {
   return String(crypto.randomInt(1000000)).padStart(6, "0");
 }
 
+// Se compara contra este hash cuando el correo no existe, para que la
+// respuesta tarde lo mismo y no revele cuáles cuentas hay.
+const HASH_DE_RELLENO = bcrypt.hashSync(crypto.randomBytes(16).toString("hex"), 10);
+
+// Crea un código nuevo, invalida los anteriores y lo envía por correo.
+async function enviarCodigo(usuario) {
+  await ejecutar("UPDATE codigos_verificacion SET usado = 1 WHERE usuario_id = ?", [usuario.id]);
+
+  const codigo = generarCodigo();
+  await ejecutar(
+    "INSERT INTO codigos_verificacion (usuario_id, codigo, expira_en) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))",
+    [usuario.id, codigo, MINUTOS_VIGENCIA]
+  );
+
+  await enviarCodigoVerificacion(usuario.correo, codigo);
+}
+
 // Datos del usuario que se devuelven al frontend (sin la contraseña).
 function datosPublicos(usuario) {
   return {
@@ -53,29 +70,19 @@ router.post("/login", async function (req, res, next) {
     );
 
     // Se responde el mismo mensaje exista o no el correo, para no
-    // revelar cuales cuentas estan registradas.
-    if (!usuario) {
+    // revelar cuáles cuentas están registradas.
+    const coincide = await bcrypt.compare(
+      contrasena,
+      usuario ? usuario.contrasena_hash : HASH_DE_RELLENO
+    );
+    if (!usuario || !coincide) {
       return res.status(401).json({ error: "Correo o contraseña incorrectos" });
     }
     if (usuario.activo !== 1) {
       return res.status(401).json({ error: "La cuenta está desactivada" });
     }
 
-    const coincide = await bcrypt.compare(contrasena, usuario.contrasena_hash);
-    if (!coincide) {
-      return res.status(401).json({ error: "Correo o contraseña incorrectos" });
-    }
-
-    // Se invalidan los códigos anteriores de este usuario
-    await ejecutar("UPDATE codigos_verificacion SET usado = 1 WHERE usuario_id = ?", [usuario.id]);
-
-    const codigo = generarCodigo();
-    await ejecutar(
-      "INSERT INTO codigos_verificacion (usuario_id, codigo, expira_en) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))",
-      [usuario.id, codigo, MINUTOS_VIGENCIA]
-    );
-
-    await enviarCodigoVerificacion(usuario.correo, codigo);
+    await enviarCodigo(usuario);
 
     // Todavía NO se entrega el token: falta verificar el código.
     res.json({
@@ -130,13 +137,17 @@ router.post("/verificar", async function (req, res, next) {
       return res.status(401).json({ error: "El código venció. Inicie sesión de nuevo" });
     }
 
-    if (registro.intentos >= MAX_INTENTOS) {
-      await ejecutar("UPDATE codigos_verificacion SET usado = 1 WHERE id = ?", [registro.id]);
+    // Cada intento se aparta en una sola operación: así el límite se cumple
+    // aunque lleguen varias peticiones a la vez.
+    const intento = await ejecutar(
+      "UPDATE codigos_verificacion SET intentos = intentos + 1 WHERE id = ? AND usado = 0 AND intentos < ?",
+      [registro.id, MAX_INTENTOS]
+    );
+    if (intento.affectedRows === 0) {
       return res.status(401).json({ error: "Demasiados intentos. Inicie sesión de nuevo" });
     }
 
     if (registro.codigo !== codigo) {
-      await ejecutar("UPDATE codigos_verificacion SET intentos = intentos + 1 WHERE id = ?", [registro.id]);
       const restantes = MAX_INTENTOS - (registro.intentos + 1);
       return res.status(401).json({
         error: "Código incorrecto. Intentos restantes: " + Math.max(restantes, 0),
@@ -144,7 +155,13 @@ router.post("/verificar", async function (req, res, next) {
     }
 
     // Código correcto: se marca como usado y se entrega el token
-    await ejecutar("UPDATE codigos_verificacion SET usado = 1 WHERE id = ?", [registro.id]);
+    const uso = await ejecutar(
+      "UPDATE codigos_verificacion SET usado = 1 WHERE id = ? AND usado = 0",
+      [registro.id]
+    );
+    if (uso.affectedRows === 0) {
+      return res.status(401).json({ error: "Ese código ya se usó. Inicie sesión de nuevo" });
+    }
 
     res.json({ token: firmarToken(usuario), usuario: datosPublicos(usuario) });
   } catch (error) {
@@ -154,7 +171,8 @@ router.post("/verificar", async function (req, res, next) {
 
 // ------------------------------------------------------------
 // POST /api/auth/registro
-// Las cuentas nuevas siempre se crean con el rol de menor privilegio.
+// Las cuentas nuevas siempre se crean con el rol de menor privilegio, y
+// entran con el código que llega al correo, igual que en el login.
 // ------------------------------------------------------------
 router.post("/registro", async function (req, res, next) {
   try {
@@ -183,8 +201,13 @@ router.post("/registro", async function (req, res, next) {
       [nombre, correo, hash]
     );
 
-    const usuario = { id: resultado.insertId, nombre: nombre, correo: correo, rol: "estudiante" };
-    res.status(201).json({ token: firmarToken(usuario), usuario: datosPublicos(usuario) });
+    await enviarCodigo({ id: resultado.insertId, correo: correo });
+
+    res.status(201).json({
+      requiereVerificacion: true,
+      correo: correo,
+      mensaje: "Se envió un código de verificación a su correo",
+    });
   } catch (error) {
     next(error);
   }

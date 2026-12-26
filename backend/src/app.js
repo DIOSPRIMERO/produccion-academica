@@ -5,8 +5,12 @@ const express = require("express");
 const cors = require("cors");
 
 const { rutaNoEncontrada, manejarErrores } = require("./middlewares/errores");
+const { limitarFallos } = require("./middlewares/limite");
+
+const FALLOS_POR_ORIGEN = 20;
 
 const app = express();
+app.disable("x-powered-by");
 
 // 1. CORS: permite que el frontend (otro puerto) llame al API
 app.use(cors());
@@ -20,7 +24,7 @@ app.get("/api/salud", function (req, res) {
 });
 
 // 4. Rutas del sistema
-app.use("/api/auth", require("./routes/auth.routes"));
+app.use("/api/auth", limitarFallos(FALLOS_POR_ORIGEN), require("./routes/auth.routes"));
 app.use("/api/producciones", require("./routes/producciones.routes"));
 app.use("/api/documentos", require("./routes/documentos.routes"));
 app.use("/api/catalogos", require("./routes/catalogos.routes"));

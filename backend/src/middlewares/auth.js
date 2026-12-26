@@ -12,14 +12,18 @@ function firmarToken(usuario) {
   );
 }
 
+// Un <iframe> o un enlace de descarga no puede enviar cabeceras: solo para
+// leer un documento se acepta el token en la dirección.
+function aceptaTokenEnDireccion(req) {
+  return req.method === "GET" && req.baseUrl === "/api/documentos";
+}
+
 // Verifica el token y deja el usuario en req.usuario.
-// El token se acepta por cabecera Authorization o por la query string,
-// porque un <iframe> o un enlace de descarga no puede enviar cabeceras.
 async function autenticar(req, res, next) {
   try {
     const cabecera = req.headers.authorization || "";
     let token = cabecera.startsWith("Bearer ") ? cabecera.slice(7) : "";
-    if (!token && req.query.token) token = req.query.token;
+    if (!token && aceptaTokenEnDireccion(req)) token = String(req.query.token || "");
 
     if (!token) {
       return res.status(401).json({ error: "Falta el token de acceso" });

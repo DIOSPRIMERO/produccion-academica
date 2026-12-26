@@ -10,6 +10,11 @@ const { probarConexion } = require("./config/database");
 const puerto = process.env.PORT || 4000;
 
 async function iniciarServidor() {
+  if (!process.env.JWT_SECRETO) {
+    console.error("Falta JWT_SECRETO. Copie .env.example como .env y póngale un valor");
+    process.exit(1);
+  }
+
   try {
     // El servidor no escucha hasta comprobar que MySQL responde.
     await probarConexion();

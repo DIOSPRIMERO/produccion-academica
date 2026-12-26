@@ -1,6 +1,6 @@
 // Consulta e importacion desde OpenAlex (API externa de producción académica).
 const express = require("express");
-const { consultarUna, ejecutar } = require("../config/database");
+const { consultarUna, enTransaccion } = require("../config/database");
 const { autenticar, requierePermiso } = require("../middlewares/auth");
 const openalex = require("../services/openalexService");
 
@@ -62,35 +62,39 @@ router.post("/importar", async function (req, res, next) {
     }
 
     // Lo importado entra como "revisión": necesita que alguien lo valide
-    const resultado = await ejecutar(
-      `INSERT INTO producciones
-        (titulo, resumen, palabras_clave, anio, estado, doi, tipo_id, area_id, carrera_id, usuario_id)
-       VALUES (?, ?, ?, ?, 'revision', ?, ?, ?, ?, ?)`,
-      [
-        titulo.slice(0, 255),
-        req.body.resumen || null,
-        Array.isArray(req.body.palabrasClave) ? req.body.palabrasClave.join(", ") : null,
-        anio,
-        doi,
-        tipoId,
-        req.body.areaId || null,
-        req.body.carreraId || null,
-        req.usuario.id,
-      ]
-    );
+    const id = await enTransaccion(async function (ejecutar) {
+      const resultado = await ejecutar(
+        `INSERT INTO producciones
+          (titulo, resumen, palabras_clave, anio, estado, doi, tipo_id, area_id, carrera_id, usuario_id)
+         VALUES (?, ?, ?, ?, 'revision', ?, ?, ?, ?, ?)`,
+        [
+          titulo.slice(0, 255),
+          req.body.resumen || null,
+          Array.isArray(req.body.palabrasClave) ? req.body.palabrasClave.join(", ") : null,
+          anio,
+          doi,
+          tipoId,
+          req.body.areaId || null,
+          req.body.carreraId || null,
+          req.usuario.id,
+        ]
+      );
 
-    // Autores que vienen de OpenAlex
-    const autores = Array.isArray(req.body.autores) ? req.body.autores : [];
-    for (const nombre of autores.slice(0, 10)) {
-      if (typeof nombre === "string" && nombre.trim().length >= 3) {
-        await ejecutar("INSERT INTO produccion_autor (produccion_id, nombre) VALUES (?, ?)", [
-          resultado.insertId,
-          nombre.trim(),
-        ]);
+      // Autores que vienen de OpenAlex
+      const autores = Array.isArray(req.body.autores) ? req.body.autores : [];
+      for (const nombre of autores.slice(0, 10)) {
+        if (typeof nombre === "string" && nombre.trim().length >= 3) {
+          await ejecutar("INSERT INTO produccion_autor (produccion_id, nombre) VALUES (?, ?)", [
+            resultado.insertId,
+            nombre.trim(),
+          ]);
+        }
       }
-    }
 
-    res.status(201).json({ id: resultado.insertId, mensaje: "Registro importado en estado revisión" });
+      return resultado.insertId;
+    });
+
+    res.status(201).json({ id: id, mensaje: "Registro importado en estado revisión" });
   } catch (error) {
     next(error);
   }

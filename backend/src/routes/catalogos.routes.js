@@ -23,6 +23,11 @@ const TABLAS = {
   lineas: "lineas_investigacion",
 };
 
+// Object.hasOwn deja fuera nombres que todo objeto trae, como "constructor"
+function buscarTabla(nombreUrl) {
+  return Object.hasOwn(TABLAS, nombreUrl) ? TABLAS[nombreUrl] : null;
+}
+
 // Etiquetas para mostrar en la interfaz
 const ETIQUETAS = {
   "tipos-produccion": "Tipos de producción",
@@ -69,7 +74,7 @@ router.get("/lista", function (req, res) {
 // ------------------------------------------------------------
 router.get("/:nombre", requierePermiso("produccion.consultar"), async function (req, res, next) {
   try {
-    const tabla = TABLAS[req.params.nombre];
+    const tabla = buscarTabla(req.params.nombre);
     if (!tabla) {
       return res.status(404).json({ error: "Ese catálogo no existe" });
     }
@@ -116,7 +121,7 @@ router.get("/:nombre", requierePermiso("produccion.consultar"), async function (
 // ------------------------------------------------------------
 router.post("/:nombre", requierePermiso("catalogos.gestionar"), async function (req, res, next) {
   try {
-    const tabla = TABLAS[req.params.nombre];
+    const tabla = buscarTabla(req.params.nombre);
     if (!tabla) {
       return res.status(404).json({ error: "Ese catálogo no existe" });
     }
@@ -138,7 +143,7 @@ router.post("/:nombre", requierePermiso("catalogos.gestionar"), async function (
 // ------------------------------------------------------------
 router.put("/:nombre/:id", requierePermiso("catalogos.gestionar"), async function (req, res, next) {
   try {
-    const tabla = TABLAS[req.params.nombre];
+    const tabla = buscarTabla(req.params.nombre);
     if (!tabla) {
       return res.status(404).json({ error: "Ese catálogo no existe" });
     }
@@ -170,7 +175,7 @@ router.put("/:nombre/:id", requierePermiso("catalogos.gestionar"), async functio
 // ------------------------------------------------------------
 router.delete("/:nombre/:id", requierePermiso("catalogos.gestionar"), async function (req, res, next) {
   try {
-    const tabla = TABLAS[req.params.nombre];
+    const tabla = buscarTabla(req.params.nombre);
     if (!tabla) {
       return res.status(404).json({ error: "Ese catálogo no existe" });
     }

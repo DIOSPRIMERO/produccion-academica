@@ -25,6 +25,7 @@ const MAX_MB = Number(process.env.SUBIDA_MAX_MB) || 10;
 // Solo PDF y con límite de tamaño.
 const subirPdf = multer({
   storage: almacenamiento,
+  defParamCharset: "utf8", // para que el nombre conserve las tildes
   limits: { fileSize: MAX_MB * 1024 * 1024 },
   fileFilter: function (req, archivo, cb) {
     const esPdf =
@@ -38,6 +39,18 @@ const subirPdf = multer({
   },
 }).single("documento");
 
+// El tipo lo declara el navegador, así que se revisa el contenido:
+// todo PDF empieza con "%PDF-".
+async function esPdfReal(nombreGuardado) {
+  const archivo = await fs.promises.open(rutaArchivo(nombreGuardado));
+  try {
+    const { buffer } = await archivo.read(Buffer.alloc(5), 0, 5, 0);
+    return buffer.toString("latin1") === "%PDF-";
+  } finally {
+    await archivo.close();
+  }
+}
+
 function rutaArchivo(nombreGuardado) {
   return path.join(carpeta, nombreGuardado);
 }
@@ -47,4 +60,4 @@ function borrarArchivo(nombreGuardado) {
   fs.promises.unlink(rutaArchivo(nombreGuardado)).catch(function () {});
 }
 
-module.exports = { subirPdf, rutaArchivo, borrarArchivo, MAX_MB };
+module.exports = { subirPdf, esPdfReal, rutaArchivo, borrarArchivo, MAX_MB };

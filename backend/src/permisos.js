@@ -72,4 +72,9 @@ function puedeEditar(usuario, duenoId) {
   return tienePermiso(usuario.rol, "produccion.editar.propia") && usuario.id === duenoId;
 }
 
-module.exports = { PERMISOS_POR_ROL, permisosDe, tienePermiso, puedeEditar };
+// Un borrador solo lo ve quien lo registró o quien puede editar cualquiera.
+function puedeVer(usuario, produccion) {
+  return produccion.estado !== "borrador" || puedeEditar(usuario, produccion.usuario_id);
+}
+
+module.exports = { PERMISOS_POR_ROL, permisosDe, tienePermiso, puedeEditar, puedeVer };

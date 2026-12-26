@@ -2,8 +2,8 @@
 const express = require("express");
 const { consultarUna, ejecutar } = require("../config/database");
 const { autenticar, requierePermiso } = require("../middlewares/auth");
-const { subirPdf, rutaArchivo, borrarArchivo } = require("../middlewares/subida");
-const { puedeEditar } = require("../permisos");
+const { subirPdf, esPdfReal, rutaArchivo, borrarArchivo } = require("../middlewares/subida");
+const { puedeEditar, puedeVer } = require("../permisos");
 
 const router = express.Router();
 
@@ -39,6 +39,11 @@ router.post(
         return res.status(403).json({ error: "Solo puede subir documentos a sus producciones" });
       }
 
+      if (!(await esPdfReal(req.file.filename))) {
+        borrarArchivo(req.file.filename);
+        return res.status(400).json({ error: "Solo se permiten archivos PDF" });
+      }
+
       // La relación es 1 a 1: si ya habia un documento se reemplaza
       const anterior = await consultarUna(
         "SELECT nombre_guardado FROM documentos WHERE produccion_id = ?",
@@ -67,13 +72,15 @@ router.post(
 );
 
 // Busca el documento de una producción o responde 404.
-async function buscarDocumento(produccionId, res) {
+async function buscarDocumento(produccionId, req, res) {
   const documento = await consultarUna(
-    "SELECT * FROM documentos WHERE produccion_id = ?",
+    `SELECT d.*, p.estado, p.usuario_id
+       FROM documentos d JOIN producciones p ON p.id = d.produccion_id
+      WHERE d.produccion_id = ?`,
     [produccionId]
   );
 
-  if (!documento) {
+  if (!documento || !puedeVer(req.usuario, documento)) {
     res.status(404).json({ error: "Esta producción no tiene documento adjunto" });
     return null;
   }
@@ -88,7 +95,7 @@ router.get(
   requierePermiso("documento.descargar"),
   async function (req, res, next) {
     try {
-      const documento = await buscarDocumento(Number(req.params.produccionId), res);
+      const documento = await buscarDocumento(Number(req.params.produccionId), req, res);
       if (!documento) return;
 
       res.download(rutaArchivo(documento.nombre_guardado), documento.nombre_original);
@@ -106,10 +113,11 @@ router.get(
   requierePermiso("documento.descargar"),
   async function (req, res, next) {
     try {
-      const documento = await buscarDocumento(Number(req.params.produccionId), res);
+      const documento = await buscarDocumento(Number(req.params.produccionId), req, res);
       if (!documento) return;
 
       // inline le indica al navegador que lo muestre en lugar de descargarlo
+      res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", "inline; filename=documento.pdf");
       res.sendFile(rutaArchivo(documento.nombre_guardado));
@@ -137,7 +145,7 @@ router.delete("/:produccionId", async function (req, res, next) {
       return res.status(403).json({ error: "No puede borrar este documento" });
     }
 
-    const documento = await buscarDocumento(produccionId, res);
+    const documento = await buscarDocumento(produccionId, req, res);
     if (!documento) return;
 
     await ejecutar("DELETE FROM documentos WHERE id = ?", [documento.id]);
